@@ -120,7 +120,6 @@
 .tooltip-metrics > div { display: flex; justify-content: space-between; gap: 8px; }
 .tooltip-metrics span { color: #4b4b4b; font-size: 0.75rem; }
 .tooltip-metrics strong { color: #1b2a4a; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
-.text-high { color: #a80521 !important; }
 .tooltip-link {
   display: inline-flex;
   align-items: center;

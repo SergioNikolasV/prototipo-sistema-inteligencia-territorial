@@ -25,6 +25,7 @@ import { PrivacyFootnote } from "../../shared/PrivacyFootnote"
 import { iconForKpi } from "../../shared/kpi-icons"
 import { ComparativeChart } from "../indicators/ComparativeChart"
 import { TrendPanel } from "../indicators/TrendPanel"
+import { BREACH_COLORS } from "./breach-palette"
 import ColombiaMap from "./ColombiaMap"
 import { exportGapSummary } from "./map-export"
 
@@ -214,7 +215,13 @@ export function MapView({ territoryIndicators, kpis, needVsOffer, gapTrend, gapS
           {selected && selectedIndicator && (
             <div className={`map-tooltip ${mapInteracted ? "" : "map-tooltip-initial"}`} aria-live="polite">
               <div className="tooltip-top">
-                <span className="tooltip-dot" />
+                <span
+                  className="tooltip-dot"
+                  style={{
+                    background: BREACH_COLORS[selectedIndicator.breachLevel],
+                    boxShadow: `0 0 0 3px ${BREACH_COLORS[selectedIndicator.breachLevel]}22`,
+                  }}
+                />
                 <div>
                   <strong>{selected.name}</strong>
                   <small>
@@ -254,7 +261,7 @@ export function MapView({ territoryIndicators, kpis, needVsOffer, gapTrend, gapS
                       description="Porcentaje de necesidades identificadas en la población víctima caracterizada que aún no cuentan con atención o programa institucional asignado."
                     />
                   </span>
-                  <strong className="text-high">{selectedIndicator.uncoveredGap}%</strong>
+                  <strong style={{ color: BREACH_COLORS[selectedIndicator.breachLevel] }}>{selectedIndicator.uncoveredGap}%</strong>
                 </div>
               </div>
               <button type="button" className="tooltip-link">

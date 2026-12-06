@@ -376,3 +376,6 @@
 .modal-privacy { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: #4b4b4b; font-size: 0.78rem; }
 .modal-privacy svg { color: var(--green); flex: 0 0 auto; }
 .modal-close-button { width: 100%; margin-top: 18px; }
+/* Error de validación del archivo (HU-01 · prevención y recuperación de errores). */
+.gov-file-error { margin: 8px 0 0; color: #a80521; font-size: 0.875rem; font-weight: 700; line-height: 1.4; }
+html.gov-high-contrast .gov-file-error { color: #ffffff; text-decoration: underline; }

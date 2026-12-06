@@ -1,4 +1,3 @@
-import type { BreachLevel } from "@/domain/indicators/breach-level"
 import type { DepartmentGapSummary, GapTrend, KpiIndicator, NeedVsOffer } from "@/domain/indicators/indicators"
 
 export const NATIONAL_KPIS: KpiIndicator[] = [
@@ -27,6 +26,3 @@ export const DEPARTMENT_GAP_SUMMARY: DepartmentGapSummary[] = [
   { department: "Antioquia", gap: "26%", characterizedPeople: 14200, executedInvestment: "$9.8 mil M" },
   { department: "Valle del Cauca", gap: "24%", characterizedPeople: 11800, executedInvestment: "$7.1 mil M" },
 ]
-
-/** Asignación sintética de nivel de brecha según la semilla del código DIVIPOLA. */
-export const SYNTHETIC_BREACH_SEQUENCE: BreachLevel[] = ["medium", "high", "low"]

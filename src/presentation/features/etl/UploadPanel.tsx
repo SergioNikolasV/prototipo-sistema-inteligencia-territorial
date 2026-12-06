@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react"
-import { isAcceptedEtlFile, type DatasetType } from "@/domain/etl/etl-load"
+import { validateEtlFile, type DatasetType, type EtlFileRejection } from "@/domain/etl/etl-load"
 import {
   GovAngleDownIcon,
   GovArrowRightIcon,
@@ -11,6 +11,13 @@ import {
   GovTrashIcon,
   GovUploadIcon,
 } from "../../shared/govco-icons"
+
+/** Los mensajes de error se redactan en presentación; el dominio solo expone códigos (skill §11). */
+const REJECTION_MESSAGES: Record<EtlFileRejection, (fileName: string) => string> = {
+  "invalid-extension": (name) => `«${name}» no se puede cargar: solo se admiten archivos .csv o .xlsx.`,
+  "empty-file": (name) => `«${name}» está vacío. Selecciona un archivo con datos.`,
+  "file-too-large": (name) => `«${name}» supera el peso máximo de 50 MB. Divide el archivo e inténtalo de nuevo.`,
+}
 
 type UploadPanelProps = {
   datasetTypes: DatasetType[]
@@ -23,13 +30,27 @@ type UploadPanelProps = {
 export function UploadPanel({ datasetTypes, fileName, isProcessing, onFileChange, onProcess }: UploadPanelProps) {
   const [dataset, setDataset] = useState(datasetTypes[0]?.value ?? "")
   const [isDragging, setIsDragging] = useState(false)
+  const [fileError, setFileError] = useState("")
   const fileInput = useRef<HTMLInputElement>(null)
 
   function takeFile(file?: File) {
-    if (file && isAcceptedEtlFile(file.name)) onFileChange(file.name)
+    if (!file) return
+    const result = validateEtlFile(file)
+    if (result.valid) {
+      setFileError("")
+      onFileChange(file.name)
+    } else {
+      setFileError(REJECTION_MESSAGES[result.reason](file.name))
+    }
   }
   function onInputChange(event: ChangeEvent<HTMLInputElement>) {
     takeFile(event.target.files?.[0])
+    // Permite volver a elegir el mismo archivo (tras quitarlo o corregirlo).
+    event.target.value = ""
+  }
+  function removeFile() {
+    setFileError("")
+    onFileChange("")
   }
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault()
@@ -92,6 +113,12 @@ export function UploadPanel({ datasetTypes, fileName, isProcessing, onFileChange
           Cualquier archivo en formato .csv o .xlsx. Peso máximo: 50 MB.
         </small>
 
+        {fileError && (
+          <p className="gov-file-error" role="alert">
+            {fileError}
+          </p>
+        )}
+
         {fileName && (
           <div className="gov-uploaded-list" aria-label="Archivo adjunto listo para procesar">
             <div className="gov-uploaded-pill">
@@ -103,7 +130,7 @@ export function UploadPanel({ datasetTypes, fileName, isProcessing, onFileChange
               <button
                 type="button"
                 className="gov-uploaded-remove"
-                onClick={() => onFileChange("")}
+                onClick={removeFile}
                 aria-label={`Quitar archivo ${fileName}`}
                 title="Eliminar archivo"
               >

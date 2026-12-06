@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import type { FilterCatalogs, FilterKey, TerritorialFilters } from "@/domain/filters/territorial-filters"
+import { countActiveFilters, type FilterCatalogs, type FilterKey, type TerritorialFilters } from "@/domain/filters/territorial-filters"
 
 const FILTER_FIELDS: Array<{ key: FilterKey; id: string; label: string; hint?: string }> = [
   { key: "department", id: "filter-department", label: "Departamento" },
@@ -32,10 +32,7 @@ type FiltersPanelProps = {
 export function FiltersPanel({ catalogs, filters, onChange, onApply, onClear }: FiltersPanelProps) {
   const [feedback, setFeedback] = useState<string>("")
 
-  const activeCount = FILTER_FIELDS.filter(({ key }) => {
-    const val = filters[key]
-    return Boolean(val) && val !== "all" && val !== "todos" && val !== "ALL"
-  }).length
+  const activeCount = countActiveFilters(filters)
 
   const handleApply = () => {
     onApply()

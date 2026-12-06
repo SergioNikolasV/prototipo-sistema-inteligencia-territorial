@@ -16,6 +16,15 @@ export const DEFAULT_FILTERS: TerritorialFilters = {
   program: "all",
 }
 
+/** Un filtro está activo cuando se aparta de su valor por defecto (el año por defecto no cuenta). */
+export function isFilterActive(key: FilterKey, filters: TerritorialFilters): boolean {
+  return filters[key] !== DEFAULT_FILTERS[key]
+}
+
+export function countActiveFilters(filters: TerritorialFilters): number {
+  return (Object.keys(DEFAULT_FILTERS) as FilterKey[]).filter((key) => isFilterActive(key, filters)).length
+}
+
 export type FilterOption = {
   value: string
   label: string
