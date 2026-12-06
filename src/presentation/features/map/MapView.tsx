@@ -44,13 +44,13 @@ export function MapView({ territoryIndicators, kpis, needVsOffer, gapTrend, gapS
   const [zoom, setZoom] = useState(1)
   const [gestureScale, setGestureScale] = useState(1)
   const [resetSignal, setResetSignal] = useState(0)
+  const [selectedCode, setSelectedCode] = useState(DEFAULT_MUNICIPALITY_CODE)
+  const [mapInteracted, setMapInteracted] = useState(false)
+  const [filterApplied, setFilterApplied] = useState(false)
   const handleSelect = useCallback((code: string) => {
     setSelectedCode(code)
     setMapInteracted(true)
   }, [])
-  const [selectedCode, setSelectedCode] = useState(DEFAULT_MUNICIPALITY_CODE)
-  const [mapInteracted, setMapInteracted] = useState(false)
-  const [filterApplied, setFilterApplied] = useState(false)
 
   const selected = selectedCode
     ? places.find((place) => place.code === selectedCode) ??
@@ -176,6 +176,7 @@ export function MapView({ territoryIndicators, kpis, needVsOffer, gapTrend, gapS
               className="zoom-percent-btn"
               onClick={() => {
                 setZoom(1)
+                setGestureScale(1)
                 setResetSignal((n) => n + 1)
               }}
               title="Restablecer vista al 100%"

@@ -61,10 +61,16 @@ export default function ColombiaMap({
     setView(next)
   }
 
+  // Restablecer la vista cuando el padre cambia `resetSignal` (ajuste de estado durante el render).
+  const [handledReset, setHandledReset] = useState(resetSignal)
+  if (handledReset !== resetSignal) {
+    setHandledReset(resetSignal)
+    setView(INITIAL_VIEW)
+  }
+
   useEffect(() => {
-    applyView(INITIAL_VIEW)
-    onGestureScaleChange?.(1)
-  }, [resetSignal, onGestureScaleChange])
+    viewRef.current = view
+  }, [view])
 
   const clampView = (next: View): View => {
     const rect = containerRef.current?.getBoundingClientRect()
