@@ -10,13 +10,14 @@ import {
   GovShieldCheckIcon,
   GovUserIcon,
 } from "@/shared/ui/govco-icons"
-import type { DemoProfilesDto } from "../../application/dto/identity.dto"
+import type { DemoProfilesDto, SignInModeDto } from "../../application/dto/identity.dto"
 import { signInAction } from "../actions/session.action"
 
-export function LoginScreen({ roles, defaultRole }: DemoProfilesDto) {
+export function LoginScreen({ mode, roles, defaultRole }: DemoProfilesDto & { mode: SignInModeDto }) {
+  const isDemo = mode === "demo"
   const [state, formAction, isPending] = useActionState(signInAction, { error: "" })
   const [role, setRole] = useState(defaultRole)
-  // Campos ilustrativos: no llevan `name`, así que su contenido nunca sale del navegador.
+  // En demostración los campos no llevan `name`: su contenido nunca sale del navegador.
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -41,11 +42,11 @@ export function LoginScreen({ roles, defaultRole }: DemoProfilesDto) {
             <p>Consulta información agregada para orientar decisiones que transforman los territorios.</p>
           </div>
           <form className="login-form" action={formAction}>
-            <input type="hidden" name="role" value={role} />
+            {isDemo && <input type="hidden" name="role" value={role} />}
             <label className="field-label" htmlFor="login-email">Usuario / Correo</label>
             <div className="input-shell">
               <GovUserIcon size={17} />
-              <input id="login-email" autoComplete="username" placeholder="nombre@entidad.gov.co" value={email} onChange={(event) => setEmail(event.target.value)} />
+              <input id="login-email" type="email" name={isDemo ? undefined : "email"} required={!isDemo} autoComplete="username" placeholder="nombre@entidad.gov.co" value={email} onChange={(event) => setEmail(event.target.value)} />
             </div>
             <div className="label-row">
               <label className="field-label" htmlFor="login-password">Contraseña</label>
@@ -55,19 +56,21 @@ export function LoginScreen({ roles, defaultRole }: DemoProfilesDto) {
             </div>
             <div className="input-shell">
               <GovLockIcon size={17} />
-              <input id="login-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Ingresa tu contraseña" value={password} onChange={(event) => setPassword(event.target.value)} />
+              <input id="login-password" name={isDemo ? undefined : "password"} required={!isDemo} type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Ingresa tu contraseña" value={password} onChange={(event) => setPassword(event.target.value)} />
             </div>
-            <fieldset className="role-fieldset">
-              <legend className="field-label">Selecciona tu perfil de demostración</legend>
-              <div className="role-options">
-                {roles.map((item) => (
-                  <button type="button" key={item} className={`role-option ${role === item ? "selected" : ""}`} onClick={() => setRole(item)} aria-pressed={role === item}>
-                    <span className="role-check">{role === item && <GovCheckIcon size={12} />}</span>
-                    <span>{item}</span>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            {isDemo && (
+              <fieldset className="role-fieldset">
+                <legend className="field-label">Selecciona tu perfil de demostración</legend>
+                <div className="role-options">
+                  {roles.map((item) => (
+                    <button type="button" key={item} className={`role-option ${role === item ? "selected" : ""}`} onClick={() => setRole(item)} aria-pressed={role === item}>
+                      <span className="role-check">{role === item && <GovCheckIcon size={12} />}</span>
+                      <span>{item}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             {state.error && <p role="alert">{state.error}</p>}
             <button className="primary-button login-submit" type="submit" disabled={isPending}>
               Iniciar sesión <GovArrowRightIcon size={17} />
@@ -77,12 +80,16 @@ export function LoginScreen({ roles, defaultRole }: DemoProfilesDto) {
             <div className="legal-icon"><GovShieldCheckIcon size={17} /></div>
             <div>
               <strong>Privacidad desde el diseño</strong>
-              <p>Acceso de demostración: no es autenticación real. No se envían ni almacenan credenciales; solo el perfil elegido, en una cookie temporal.</p>
+              <p>
+                {isDemo
+                  ? "Acceso de demostración: no es autenticación real. No se envían ni almacenan credenciales; solo el perfil elegido, en una cookie temporal."
+                  : "Tus credenciales se verifican en el proveedor de acceso. La sesión vence tras 30 minutos de inactividad."}
+              </p>
             </div>
           </div>
         </section>
         <div className="login-footnote">
-          <span><GovLockIcon size={14} /> La plataforma institucional debe usar TLS 1.3 y autenticación JWT.</span>
+          <span><GovLockIcon size={14} /> {isDemo ? "Modo demostración · datos sintéticos" : "Acceso restringido a personal autorizado"}</span>
           <span>© 2025 · Información agregada y anonimizada</span>
         </div>
       </div>

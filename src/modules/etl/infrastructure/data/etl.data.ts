@@ -2,9 +2,9 @@ import "server-only"
 import type { DatasetType, EtlLoad } from "../../domain/etl-load"
 
 export const SEEDED_ETL_LOADS: EtlLoad[] = [
-  { id: "ETL-2025-094", file: "caracterizacion_region_andina.csv", date: "04 oct 2025 · 10:42", success: "24.680", rejected: "12", match: "99,8%", status: "Exitoso" },
-  { id: "ETL-2025-093", file: "oferta_institucional_q3.xlsx", date: "02 oct 2025 · 16:18", success: "8.412", rejected: "38", match: "96,2%", status: "Ajustado" },
-  { id: "ETL-2025-092", file: "registro_municipal_sept.csv", date: "30 sep 2025 · 09:06", success: "—", rejected: "—", match: "—", status: "Falla" },
+  { id: "DEMO-003", file: "ejemplo_poblacion.csv", date: "2025-10-04T15:42:00Z", accepted: 24680, rejected: 0, divipolaPercentage: 100, status: "Exitoso" },
+  { id: "DEMO-002", file: "ejemplo_oferta.xlsx", date: "2025-10-02T21:18:00Z", accepted: 8412, rejected: 38, divipolaPercentage: 99.5, status: "Ajustado" },
+  { id: "DEMO-001", file: "ejemplo_con_errores.csv", date: "2025-09-30T14:06:00Z", accepted: 0, rejected: 0, divipolaPercentage: null, status: "Falla" },
 ]
 
 export const DATASET_TYPES: DatasetType[] = [

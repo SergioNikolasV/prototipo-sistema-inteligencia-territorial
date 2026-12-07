@@ -7,8 +7,10 @@ import {
   GovExclamationTriangleIcon,
   GovShieldCheckIcon,
 } from "@/shared/ui/govco-icons"
+import { formatNumber } from "@/shared/lib/format"
 import type { EtlLoadDto } from "../../application/dto/etl.dto"
 import type { ValidationLogState } from "../actions/etl.action"
+import { describeValidation } from "../view-models/etl-messages.view-model"
 import { StatusPill } from "./status-pill"
 
 type ExceptionModalProps = {
@@ -32,24 +34,27 @@ export function ExceptionModal({ row, log, onClose }: ExceptionModalProps) {
         <p className="modal-description">Validaciones sintácticas y homologación DIVIPOLA para <strong>{row.file}</strong>.</p>
         <div className="exception-summary">
           <div><span>Estado</span><StatusPill status={row.status} /></div>
-          <div><span>Registros exitosos</span><strong>{row.success}</strong></div>
-          <div><span>Registros rechazados</span><strong>{row.rejected}</strong></div>
+          <div><span>Registros exitosos</span><strong>{formatNumber(row.accepted)}</strong></div>
+          <div><span>Registros rechazados</span><strong>{formatNumber(row.rejected)}</strong></div>
         </div>
         <div className="exception-list">
           <div className="exception-list-head"><span>VALIDACIÓN</span><span>REGISTROS</span></div>
           {!log && <div role="status"><span>Consultando validaciones…</span></div>}
           {log && !log.ok && <div role="alert"><span>{log.message}</span></div>}
+          {log?.ok && log.rows.length === 0 && (
+            <div><GovCheckCircleIcon size={16} /><span>Todas las filas superaron las validaciones</span></div>
+          )}
           {log?.ok && log.rows.map((validation) => (
-            <div key={validation.rule}>
-              {validation.passed ? <GovCheckCircleIcon size={16} /> : <GovExclamationTriangleIcon size={16} />}
-              <span>{validation.rule}</span>
-              <strong>{validation.records}</strong>
+            <div key={`${validation.rule}-${validation.column}`}>
+              {validation.severity === "adjustment" ? <GovCheckCircleIcon size={16} /> : <GovExclamationTriangleIcon size={16} />}
+              <span>{describeValidation(validation)}</span>
+              <strong>{formatNumber(validation.records)}</strong>
             </div>
           ))}
         </div>
         <div className="modal-privacy">
           <GovShieldCheckIcon size={16} />
-          <span>Los registros rechazados no incluyen datos personales en este prototipo.</span>
+          <span>El log guarda la fila, la columna y la regla; nunca el valor rechazado.</span>
         </div>
         <button type="button" className="primary-button modal-close-button" onClick={onClose}>Entendido</button>
       </section>

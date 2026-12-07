@@ -1,6 +1,8 @@
 /**
  * API pública del módulo para otros módulos.
- * `getActor` es solo de servidor; desde componentes cliente importa únicamente tipos (`import type`).
+ * `getActor` y `getSessionToken` son solo de servidor; desde componentes cliente importa únicamente
+ * tipos (`import type`).
  */
 export type { ActorDto, RoleDto } from "./application/dto/identity.dto"
-export { getActor } from "./composition"
+export { canUpload, canViewLoads } from "./application/client-rules"
+export { getActor, getSessionToken } from "./composition"

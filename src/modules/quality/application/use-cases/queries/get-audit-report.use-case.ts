@@ -8,21 +8,21 @@ export const GLOBAL_REPORT = "reporte-global"
 
 export type AuditReportError = "unauthenticated" | "unknown-source"
 
-/** Sin `source` genera el reporte global; con `source` exige que la fuente exista. */
+/** Sin `source` genera el reporte global; con `source` exige que la fuente exista y usa sus puntajes. */
 export const getAuditReport =
   (repository: QualityRepository) =>
   async (actor: ActorDto | null, input: { source?: string }): Promise<Result<AuditReportDto, AuditReportError>> => {
     if (!actor) return fail("unauthenticated")
 
-    const { source } = input
-    if (source !== undefined && !(await repository.listSources()).some(({ name }) => name === source)) {
-      return fail("unknown-source")
-    }
+    const overview = await repository.getOverview()
+    const source = overview.sources.find(({ name }) => name === input.source)
+    if (input.source !== undefined && !source) return fail("unknown-source")
 
-    const { scores, measuredAt } = await repository.getSnapshot()
+    const scores = source ? source.scores : overview.scores
+    const dates = (source ? [source] : overview.sources).flatMap(({ refreshed }) => (refreshed ? [refreshed] : []))
     return ok({
-      source: source ?? GLOBAL_REPORT,
-      measuredAt,
-      dimensions: QUALITY_DIMENSION_IDS.map((id) => ({ id, score: scores[id] })),
+      source: source?.name ?? GLOBAL_REPORT,
+      measuredAt: dates.sort().at(-1) ?? null,
+      dimensions: QUALITY_DIMENSION_IDS.map((id) => ({ id, score: scores?.[id] ?? null })),
     })
   }

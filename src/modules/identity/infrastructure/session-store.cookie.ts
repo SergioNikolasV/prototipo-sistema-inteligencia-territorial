@@ -4,8 +4,8 @@ import type { SessionStore } from "../application/ports/session-store"
 import { SESSION_COOKIE, sessionCookieOptions } from "./config/session-cookie"
 
 /**
- * Sesión de DEMOSTRACIÓN: la cookie guarda el perfil sin firmar ni cifrar, y cualquiera puede elegirlo.
- * No es autenticación. Se sustituye por el proveedor real implementando `SessionStore`.
+ * Cookie `HttpOnly`. Con backend guarda el token que este emite y vuelve a verificar en cada petición.
+ * En modo demostración guarda el perfil elegido, sin firmar: eso NO es autenticación.
  */
 export const cookieSessionStore: SessionStore = {
   async read() {

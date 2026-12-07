@@ -1,8 +1,8 @@
 # Modelo de datos
 
-Archivos: [`esquema.sql`](esquema.sql) · [`diagrama-er.png`](diagrama-er.png) (para el documento) · [`diagrama-er.svg`](diagrama-er.svg) (vectorial).
+Archivos: [esquema SQL](../../supabase/migrations/20261207000000_esquema_inicial.sql) · [`diagrama-er.png`](diagrama-er.png) (para el documento) · [`diagrama-er.svg`](diagrama-er.svg) (vectorial).
 
-Estado: propuesta. El SQL **no se ha ejecutado**: no hay PostgreSQL en el equipo.
+Estado: aprobado. El SQL se ejecutó sin errores en Supabase el 7 de diciembre de 2026.
 
 ## 1. Texto para el entregable
 
@@ -80,16 +80,9 @@ Tendría sentido si el backend fuera Node.
 
 ## 3. Aplicación en Supabase
 
-1. Crear el proyecto y ejecutar `esquema.sql` en el editor SQL. Va en una transacción: si falla, no queda nada.
+1. Crear el proyecto y ejecutar la [migración inicial](../../supabase/migrations/20261207000000_esquema_inicial.sql) en el editor SQL. Va en una transacción: si falla, no queda nada. *(Hecho.)*
 2. No añadir `rni` a los esquemas expuestos de la API.
 3. Para el backend, usar la cadena **Session pooler** (puerto 5432). La [conexión directa usa IPv6](https://supabase.com/docs/guides/database/connecting-to-postgres) por defecto.
-4. Crear los usuarios de prueba en Authentication y asignarles rol:
+4. Cargar catálogos, crear usuarios y comprobar la conexión con los scripts descritos en [`backend/README.md`](../../backend/README.md).
 
-```sql
-insert into rni.usuario (id_usuario, nombre, rol)
-values ('<uuid del usuario>', 'Administrador de prueba', 'ADMINISTRADOR');
-```
-
-5. Cargar departamentos y municipios (script pendiente) antes que cualquier dato.
-
-Cuando se apruebe, `esquema.sql` pasa a `supabase/migrations/` como primera migración.
+Los cambios de esquema que vengan después se añaden como nuevas migraciones en `supabase/migrations/`.

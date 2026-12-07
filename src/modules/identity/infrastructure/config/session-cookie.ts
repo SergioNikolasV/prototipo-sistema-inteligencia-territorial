@@ -2,7 +2,7 @@ import "server-only"
 import { env } from "@/shared/infrastructure/env"
 import { SESSION_IDLE_SECONDS } from "../../domain/session"
 
-export const SESSION_COOKIE = "rni_demo_session"
+export const SESSION_COOKIE = "rni_session"
 
 export const sessionCookieOptions = () =>
   ({

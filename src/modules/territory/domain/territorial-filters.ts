@@ -35,6 +35,25 @@ export type FilterOption = {
 
 export type FilterCatalogs = Record<FilterKey, FilterOption[]>
 
+export type FilterOptionCatalogs = Pick<FilterCatalogs, "year" | "event" | "program">
+
+/** Departamentos y municipios salen de la geografía cargada: así el panel y el mapa no divergen. */
+export function buildFilterCatalogs(places: Municipality[], options: FilterOptionCatalogs): FilterCatalogs {
+  const byName = (a: FilterOption, b: FilterOption) => a.label.localeCompare(b.label, "es-CO")
+  const departments = new Map(places.map((place) => [departmentOf(place.code), place.department]))
+  return {
+    ...options,
+    department: [
+      { value: DEFAULT_FILTERS.department, label: "Todos los departamentos" },
+      ...[...departments].map(([value, label]) => ({ value, label })).sort(byName),
+    ],
+    municipality: [
+      { value: DEFAULT_FILTERS.municipality, label: "Todos los municipios" },
+      ...places.map((place) => ({ value: place.code, label: place.name })).sort(byName),
+    ],
+  }
+}
+
 const FILTER_KEYS = Object.keys(DEFAULT_FILTERS) as FilterKey[]
 
 /** Completa los filtros pedidos: lo que no esté en el catálogo vuelve a su valor por defecto. */

@@ -14,19 +14,18 @@ import {
   GovUploadIcon,
 } from "@/shared/ui/govco-icons"
 
-export type SelectedFile = { name: string; size: number }
-
 type UploadPanelProps = {
   datasetTypes: DatasetTypeDto[]
   fileName: string
+  isDemo: boolean
   isProcessing: boolean
   /** Rechazo devuelto por el servidor. */
   processError: string
-  onFileChange: (file: SelectedFile | null) => void
+  onFileChange: (file: File | null) => void
   onProcess: (datasetType: string) => void
 }
 
-export function UploadPanel({ datasetTypes, fileName, isProcessing, processError, onFileChange, onProcess }: UploadPanelProps) {
+export function UploadPanel({ datasetTypes, fileName, isDemo, isProcessing, processError, onFileChange, onProcess }: UploadPanelProps) {
   const [dataset, setDataset] = useState(datasetTypes[0]?.value ?? "")
   const [isDragging, setIsDragging] = useState(false)
   const [fileError, setFileError] = useState("")
@@ -37,7 +36,7 @@ export function UploadPanel({ datasetTypes, fileName, isProcessing, processError
     const result = checkFile(file)
     if (result.valid) {
       setFileError("")
-      onFileChange({ name: file.name, size: file.size })
+      onFileChange(file)
     } else {
       setFileError(REJECTION_MESSAGES[result.reason](file.name))
     }
@@ -124,7 +123,7 @@ export function UploadPanel({ datasetTypes, fileName, isProcessing, processError
               <GovFileIcon size={17} />
               <div className="gov-uploaded-meta">
                 <strong>{fileName}</strong>
-                <span>Listo para validación local</span>
+                <span>Listo para procesar</span>
               </div>
               <button
                 type="button"
@@ -159,7 +158,7 @@ export function UploadPanel({ datasetTypes, fileName, isProcessing, processError
 
         <div className="etl-process-area">
           <p>
-            <GovShieldCheckIcon size={16} /> Procesamiento simulado · el contenido del archivo no se transmite
+            <GovShieldCheckIcon size={16} /> {isDemo ? "Procesamiento simulado · el archivo no se lee ni se guarda" : "El archivo no se guarda: solo sus cifras agregadas"}
           </p>
           <button
             className="primary-button process-button"

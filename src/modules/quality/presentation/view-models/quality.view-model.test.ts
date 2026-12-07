@@ -5,7 +5,7 @@ describe("toAuditFile", () => {
   it("arma el nombre y las filas del CSV, escapando el decimal", () => {
     const file = toAuditFile({
       source: "Oferta de programas",
-      measuredAt: "04 oct 2025",
+      measuredAt: null,
       dimensions: [
         { id: "completeness", score: 92 },
         { id: "validity", score: 88.5 },
@@ -14,8 +14,8 @@ describe("toAuditFile", () => {
     expect(file.fileName).toBe("auditoria-oferta-de-programas.csv")
     expect(file.content.split("\n")).toEqual([
       "Fuente,Dimensión,Resultado,Fecha de actualización",
-      "Oferta de programas,Completitud,92%,04 oct 2025",
-      'Oferta de programas,Validez sintáctica,"88,5%",04 oct 2025',
+      "Oferta de programas,Completitud,92%,Sin cargas",
+      'Oferta de programas,Validez sintáctica,"88,5%",Sin cargas',
     ])
   })
 })

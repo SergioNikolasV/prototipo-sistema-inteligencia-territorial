@@ -1,25 +1,17 @@
 import type { EtlLoadDto as EtlLoad } from "../../application/dto/etl.dto"
 import { toCsv } from "@/shared/lib/csv"
 import { downloadCsv } from "@/shared/lib/download-csv"
+import { formatDateTime } from "@/shared/lib/format"
+
+const HEADER = ["ID Carga", "Archivo", "Fecha y hora", "Registros exitosos", "Registros rechazados", "Homologación DIVIPOLA %", "Estado"]
+
+const toRow = (row: EtlLoad) => [row.id, row.file, formatDateTime(row.date), row.accepted, row.rejected, row.divipolaPercentage, row.status]
 
 export function exportLoadHistory(loads: EtlLoad[]) {
-  const rows = loads.map((row) => [row.id, row.file, row.date, row.success, row.rejected, row.match, row.status])
-  downloadCsv(
-    "historial-cargas-rni.csv",
-    toCsv(["ID", "Archivo", "Fecha", "Exitosos", "Rechazados", "Homologación DIVIPOLA", "Estado"], rows),
-  )
+  downloadCsv("historial-cargas-rni.csv", toCsv(HEADER, loads.map(toRow)))
 }
 
 export function exportLoadReceipt(row: EtlLoad) {
   const safeId = row.id.toLowerCase().replace(/[^a-z0-9-_]/g, "-")
-  const header = [
-    "Entidad", "Módulo", "ID Carga", "Archivo Procesado", "Fecha y Hora",
-    "Registros Exitosos", "Registros Rechazados", "Homologación DIVIPOLA", "Estado",
-  ]
-  const values = [
-    "Unidad para las Víctimas (RNI)",
-    "Sistema de Inteligencia Territorial - Módulo III",
-    row.id, row.file, row.date, row.success, row.rejected, row.match, row.status,
-  ]
-  downloadCsv(`comprobante-carga-${safeId}.csv`, toCsv(header, [values]))
+  downloadCsv(`comprobante-carga-${safeId}.csv`, toCsv(HEADER, [toRow(row)]))
 }

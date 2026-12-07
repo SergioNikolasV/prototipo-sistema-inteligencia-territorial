@@ -1,5 +1,4 @@
 import {
-  GovArrowUpRightIcon,
   GovBookIcon,
   GovCalculatorIcon,
   GovClipboardCheckIcon,
@@ -8,8 +7,9 @@ import {
 } from "@/shared/ui/govco-icons"
 import { MetricCard } from "@/shared/ui/metric-card"
 import { PageHeading } from "@/shared/ui/page-heading"
+import { formatPercent } from "@/shared/lib/format"
 import type { QualityDashboardDto, QualityDimensionId } from "../../application/dto/quality.dto"
-import { DIMENSION_COPY, formatPercent } from "../view-models/quality.view-model"
+import { DIMENSION_COPY } from "../view-models/quality.view-model"
 import { AuditTable } from "./audit-table"
 import { ExportReportButton } from "./export-report-button"
 import { QualityOverviewPanel } from "./quality-overview-panel"
@@ -20,7 +20,7 @@ const DIMENSION_ICONS: Record<QualityDimensionId, GovIcon> = {
   validity: GovFileCodeIcon,
 }
 
-export function QualityDashboard({ data }: { data: QualityDashboardDto }) {
+export function QualityDashboard({ data, isDemo }: { data: QualityDashboardDto; isDemo: boolean }) {
   return (
     <>
       <PageHeading
@@ -31,8 +31,8 @@ export function QualityDashboard({ data }: { data: QualityDashboardDto }) {
       />
       <QualityOverviewPanel data={data} />
       <div className="quality-dimensions">
-        {data.dimensions.map(({ id, score, trend }) => (
-          <MetricCard key={id} indicator={{ ...DIMENSION_COPY[id], value: `${formatPercent(score)}%`, trend }} icon={DIMENSION_ICONS[id]} />
+        {data.dimensions.map(({ id, score }) => (
+          <MetricCard key={id} indicator={{ ...DIMENSION_COPY[id], value: formatPercent(score) }} icon={DIMENSION_ICONS[id]} />
         ))}
       </div>
       <AuditTable sources={data.sources} />
@@ -42,12 +42,10 @@ export function QualityDashboard({ data }: { data: QualityDashboardDto }) {
           <strong>¿Cómo se calcula el índice?</strong>
         </div>
         <p>
-          Promedio ponderado de completitud (40%), consistencia DIVIPOLA (35%) y validez sintáctica (25%). Los valores
-          son demostrativos y no representan una evaluación oficial.
+          Promedio ponderado de completitud (40%), consistencia DIVIPOLA (35%) y validez sintáctica (25%), medido sobre la
+          última carga publicada de cada fuente.{" "}
+          {isDemo ? "Los valores son demostrativos y no representan una evaluación oficial." : ""}
         </p>
-        <button type="button">
-          Ver metodología <GovArrowUpRightIcon size={13} />
-        </button>
       </section>
     </>
   )

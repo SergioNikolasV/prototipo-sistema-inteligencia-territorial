@@ -1,0 +1,58 @@
+[project]
+name = "rni-backend"
+version = "0.1.0"
+description = "API del Sistema de Inteligencia Territorial (RNI)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115",
+  "httpx>=0.27",
+  "openpyxl>=3.1",
+  "psycopg[binary]>=3.2",
+  "python-dotenv>=1.0",
+  "python-multipart>=0.0.12",
+  "sqlalchemy>=2.0",
+  "uvicorn>=0.30",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "import-linter>=2"]
+
+[tool.uv]
+package = false
+link-mode = "copy"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+# Regla de dependencias de la skill: api -> infrastructure -> application -> domain
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Capas dentro de cada módulo"
+type = "layers"
+layers = ["(api)", "(infrastructure)", "(application)", "(domain)"]
+containers = [
+  "app.modules.identity",
+  "app.modules.territory",
+  "app.modules.etl",
+  "app.modules.quality",
+]
+
+[[tool.importlinter.contracts]]
+name = "Dominio y aplicación sin framework ni acceso a datos"
+type = "forbidden"
+source_modules = [
+  "app.shared.kernel",
+  "app.modules.identity.domain",
+  "app.modules.identity.application",
+  "app.modules.territory.domain",
+  "app.modules.territory.application",
+  "app.modules.etl.domain",
+  "app.modules.etl.application",
+  "app.modules.quality.domain",
+  "app.modules.quality.application",
+]
+forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy", "psycopg", "httpx", "openpyxl"]

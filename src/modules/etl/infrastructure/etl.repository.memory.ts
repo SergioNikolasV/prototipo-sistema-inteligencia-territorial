@@ -3,17 +3,17 @@ import type { EtlRepository } from "../application/ports/etl.repository"
 import type { EtlLoad } from "../domain/etl-load"
 import { DATASET_TYPES, SEEDED_ETL_LOADS, SIMULATED_PROCESSING_MS } from "./data/etl.data"
 
-const FIRST_NEW_SEQUENCE = 95
+const FIRST_NEW_SEQUENCE = 4
 const MAX_LOADS_KEPT = 20
 
 type Store = { loads: EtlLoad[]; nextSequence: number }
 
 /**
- * Almacén provisional en memoria del proceso: se pierde al reiniciar el servidor y lo comparten
- * todas las sesiones. Lo sustituye el adaptador de base de datos (etapa E del plan).
+ * Modo demostración: no lee el archivo y devuelve cifras fijas. Se pierde al reiniciar el servidor
+ * y lo comparten todas las sesiones.
  */
-const globalStore = globalThis as typeof globalThis & { __rniEtlStore?: Store }
-const store = (globalStore.__rniEtlStore ??= { loads: [...SEEDED_ETL_LOADS], nextSequence: FIRST_NEW_SEQUENCE })
+const globalStore = globalThis as typeof globalThis & { __rniDemoLoads?: Store }
+const store = (globalStore.__rniDemoLoads ??= { loads: [...SEEDED_ETL_LOADS], nextSequence: FIRST_NEW_SEQUENCE })
 
 export const inMemoryEtlRepository: EtlRepository = {
   listLoads: async () => [...store.loads],
@@ -23,23 +23,23 @@ export const inMemoryEtlRepository: EtlRepository = {
   async registerLoad({ fileName }) {
     await new Promise((resolve) => setTimeout(resolve, SIMULATED_PROCESSING_MS))
     const load: EtlLoad = {
-      id: `ETL-2025-${String(store.nextSequence++).padStart(3, "0")}`,
+      id: `DEMO-${String(store.nextSequence++).padStart(3, "0")}`,
       file: fileName,
-      date: "Hoy · hace un momento",
-      success: "10.000",
-      rejected: "0",
-      match: "99,4%",
+      date: new Date().toISOString(),
+      accepted: 10000,
+      rejected: 0,
+      divipolaPercentage: 100,
       status: "Exitoso",
     }
     store.loads = [load, ...store.loads].slice(0, MAX_LOADS_KEPT)
-    return load
+    return { load, missingColumns: [], unexpectedColumns: [] }
   },
 
   async getValidationLog(load) {
-    return [
-      { rule: "Código DIVIPOLA no homologado en catálogo vigente", records: load.status === "Ajustado" ? "38" : load.status === "Falla" ? "—" : "12", passed: false },
-      { rule: "Formato de fecha fuera del estándar AAAA-MM-DD", records: load.status === "Falla" ? "—" : "4", passed: false },
-      { rule: "Campos sensibles excluidos de la salida", records: "100%", passed: true },
-    ]
+    if (load.status === "Exitoso") return []
+    if (load.status === "Falla") {
+      return [{ rule: "COLUMNA_FALTANTE", column: "anio", records: 1, sampleRows: [], severity: "rejection" }]
+    }
+    return [{ rule: "DIVIPOLA_NO_HOMOLOGADO", column: "codigo_divipola", records: load.rejected, sampleRows: [4, 19, 22], severity: "rejection" }]
   },
 }

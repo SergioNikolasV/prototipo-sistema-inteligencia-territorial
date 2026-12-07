@@ -1,16 +1,17 @@
-import { departmentOf } from "../../application/client-rules"
-import type { MunicipalityDto, TerritorialFiltersDto } from "../../application/dto/territory.dto"
+import type { FilterCatalogsDto, FilterKeyDto, TerritorialFiltersDto } from "../../application/dto/territory.dto"
+
+const PREFIXES: Record<FilterKeyDto, string> = {
+  department: "Depto. ",
+  municipality: "Mpio. ",
+  year: "Año ",
+  event: "Hecho: ",
+  program: "Programa: ",
+}
 
 /** Texto del aviso «Filtros aplicados». */
-export function filterSummary(filters: TerritorialFiltersDto, places: MunicipalityDto[]): string {
-  const { department, municipality, year, event, program } = filters
-  return [
-    department !== "all" ? `Depto. ${places.find((place) => departmentOf(place.code) === department)?.department ?? department}` : null,
-    municipality !== "all" ? `Mpio. ${places.find((place) => place.code === municipality)?.name ?? municipality}` : null,
-    `Año ${year}`,
-    event !== "all" ? `Hecho: ${event}` : null,
-    program !== "all" ? `Programa: ${program}` : null,
-  ]
-    .filter(Boolean)
+export function filterSummary(filters: TerritorialFiltersDto, catalogs: FilterCatalogsDto): string {
+  return (Object.keys(PREFIXES) as FilterKeyDto[])
+    .filter((key) => key === "year" || filters[key] !== "all")
+    .map((key) => PREFIXES[key] + (catalogs[key].find((option) => option.value === filters[key])?.label ?? filters[key]))
     .join(" · ")
 }

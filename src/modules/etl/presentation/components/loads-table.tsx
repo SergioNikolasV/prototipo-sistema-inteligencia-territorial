@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { GovArrowRightIcon, GovArrowUpRightIcon, GovDownloadIcon, GovFileIcon } from "@/shared/ui/govco-icons"
+import { GovArrowUpRightIcon, GovDownloadIcon, GovFileIcon } from "@/shared/ui/govco-icons"
+import { formatDateTime, formatNumber, formatPercent } from "@/shared/lib/format"
 import type { EtlLoadDto as EtlLoad } from "../../application/dto/etl.dto"
 import { exportLoadHistory, exportLoadReceipt } from "../view-models/etl-export.view-model"
 import { StatusPill } from "./status-pill"
@@ -61,10 +62,10 @@ export function LoadsTable({ loads, onSelect }: { loads: EtlLoad[]; onSelect: (r
                     {row.file}
                   </span>
                 </td>
-                <td>{row.date}</td>
-                <td className="number-cell">{row.success}</td>
-                <td className="number-cell">{row.rejected}</td>
-                <td>{row.match}</td>
+                <td>{formatDateTime(row.date)}</td>
+                <td className="number-cell">{formatNumber(row.accepted)}</td>
+                <td className="number-cell">{formatNumber(row.rejected)}</td>
+                <td>{formatPercent(row.divipolaPercentage)}</td>
                 <td>
                   <StatusPill status={row.status} />
                 </td>
@@ -91,10 +92,7 @@ export function LoadsTable({ loads, onSelect }: { loads: EtlLoad[]; onSelect: (r
         </table>
       </div>
       <div className="table-footer">
-        <span>Mostrando {loads.length} cargas recientes</span>
-        <button type="button">
-          Ver historial completo <GovArrowRightIcon size={14} />
-        </button>
+        <span>{loads.length ? `Mostrando ${loads.length} cargas recientes` : "Aún no hay cargas"}</span>
       </div>
     </section>
   )

@@ -1,5 +1,6 @@
-import type { FilterCatalogs } from "../../domain/territorial-filters"
+import type { FilterOptionCatalogs } from "../../domain/territorial-filters"
 
 export interface CatalogRepository {
-  getFilterCatalogs(): Promise<FilterCatalogs>
+  /** Catálogos que no salen de la geografía: años, hechos y programas. */
+  getCatalogs(): Promise<FilterOptionCatalogs>
 }

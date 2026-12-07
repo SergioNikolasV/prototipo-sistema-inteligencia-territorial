@@ -12,7 +12,7 @@ const FRAMEWORKS = [
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTypescript,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "backend/**"]),
   boundariesConfig("error"),
   {
     files: ["src/modules/*/domain/**", "src/modules/*/application/**", "src/shared/kernel/**"],

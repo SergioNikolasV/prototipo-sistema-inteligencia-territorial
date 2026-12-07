@@ -18,17 +18,18 @@ import {
 
 const NAV_ITEMS = [
   { href: "/mapa", label: "Visor GIS", icon: GovMapIcon },
-  { href: "/etl", label: "Carga ETL", icon: GovCloudUploadIcon, badge: "2" },
+  { href: "/etl", label: "Carga ETL", icon: GovCloudUploadIcon },
   { href: "/calidad", label: "Calidad de datos", icon: GovBadgeCheckIcon },
 ]
 
 type SidebarProps = {
   filters: ReactNode
+  hiddenRoutes: string[]
   mobileOpen: boolean
   closeMobile: () => void
 }
 
-export function Sidebar({ filters, mobileOpen, closeMobile }: SidebarProps) {
+export function Sidebar({ filters, hiddenRoutes, mobileOpen, closeMobile }: SidebarProps) {
   const pathname = usePathname()
   return (
     <>
@@ -41,11 +42,11 @@ export function Sidebar({ filters, mobileOpen, closeMobile }: SidebarProps) {
         </div>
         <div className="sidebar-section-label">ESPACIO DE TRABAJO</div>
         <nav className="main-nav" aria-label="Módulos">
-          {NAV_ITEMS.map(({ href, label, icon: Icon, badge }) => {
-            const active = pathname === href
+          {NAV_ITEMS.filter(({ href }) => !hiddenRoutes.includes(href)).map(({ href, label, icon: Icon }) => {
+            const active = pathname === href || pathname.startsWith(`${href}/`)
             return (
               <Link key={href} href={href} className={`nav-item ${active ? "active" : ""}`} onClick={closeMobile} aria-current={active ? "page" : undefined}>
-                <Icon size={18} /><span>{label}</span>{badge && <span className="nav-badge">{badge}</span>}
+                <Icon size={18} /><span>{label}</span>
               </Link>
             )
           })}
@@ -56,7 +57,7 @@ export function Sidebar({ filters, mobileOpen, closeMobile }: SidebarProps) {
         <div className="sidebar-bottom">
           <div className="privacy-card"><div className="privacy-lock"><GovShieldCheckIcon size={17} /></div><div><strong>Datos protegidos</strong><span>Vista agregada y anónima</span></div><GovCheckCircleIcon size={15} className="privacy-check" /></div>
           <button className="help-link" type="button"><GovQuestionCircleIcon size={16} /><span>Centro de ayuda</span><GovArrowUpRightIcon size={13} /></button>
-          <div className="sidebar-version">Prototipo de demostración <span>v0.9.2</span></div>
+          <div className="sidebar-version">Prototipo académico <span>v0.10.0</span></div>
         </div>
       </aside>
     </>

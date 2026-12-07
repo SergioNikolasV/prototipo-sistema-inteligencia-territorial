@@ -1,8 +1,14 @@
 import "server-only"
 import type { QualityRepository } from "../application/ports/quality.repository"
-import { DATA_SOURCES, QUALITY_SNAPSHOT } from "./data/quality.data"
+import { computeQualityIndex } from "../domain/quality-index"
+import { DEMO_SCORES, DEMO_SOURCES } from "./data/quality.data"
 
 export const mockQualityRepository: QualityRepository = {
-  listSources: async () => DATA_SOURCES,
-  getSnapshot: async () => QUALITY_SNAPSHOT,
+  getOverview: async () => ({
+    index: computeQualityIndex(DEMO_SCORES),
+    change: 2.4,
+    minimumThreshold: 70,
+    scores: DEMO_SCORES,
+    sources: DEMO_SOURCES,
+  }),
 }

@@ -11,18 +11,19 @@ import {
 import { ComposableMap, Geographies, Geography } from "react-simple-maps"
 import { departmentOf } from "../../application/client-rules"
 import type {
+  GapIndicatorDto,
   TerritoryFeaturePropertiesDto,
-  TerritoryIndicatorIndexDto,
   TerritoryLayerDto,
 } from "../../application/dto/territory.dto"
 import { useBoundaries } from "../hooks/use-boundaries"
-import { BREACH_COLORS, MAP_COLORS } from "../view-models/breach-palette.view-model"
+import { breachColor, MAP_COLORS } from "../view-models/breach-palette.view-model"
 
 type MapProps = {
   layer: TerritoryLayerDto
   zoom: number
   selectedCode: string
-  indicators: TerritoryIndicatorIndexDto
+  /** Por municipio (5 dígitos) o por departamento (2), según la capa. */
+  indicators: Record<string, GapIndicatorDto>
   onSelect: (code: string) => void
   onGestureScaleChange?: (scale: number) => void
   resetSignal?: number
@@ -244,7 +245,7 @@ export default function ColombiaMap({
               const { code, departmentCode, name } = geo.properties as TerritoryFeaturePropertiesDto
               const selected = isDepartmentLayer ? departmentCode === departmentOf(selectedCode) : code === selectedCode
               const active = selected || code === hoveredCode
-              const breachColor = BREACH_COLORS[indicators[code]?.breachLevel ?? "medium"]
+              const levelColor = breachColor(indicators[isDepartmentLayer ? departmentCode : code]?.level)
               return (
                 <Geography
                   key={geo.rsmKey}
@@ -262,7 +263,7 @@ export default function ColombiaMap({
                       onSelect(code)
                     }
                   }}
-                  fill={selected ? MAP_COLORS.selected : active ? MAP_COLORS.hovered : breachColor}
+                  fill={selected ? MAP_COLORS.selected : active ? MAP_COLORS.hovered : levelColor}
                   stroke={MAP_COLORS.stroke}
                   strokeWidth={isDepartmentLayer ? 1.5 : 0.45}
                   style={{ outline: "none", transition: "fill 160ms ease" }}

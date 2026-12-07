@@ -3,17 +3,29 @@ export type EtlStatus = "Exitoso" | "Ajustado" | "Falla"
 export type EtlLoad = {
   id: string
   file: string
+  /** Instante ISO de la carga. */
   date: string
-  success: string
-  rejected: string
-  match: string
+  accepted: number
+  rejected: number
+  /** Porcentaje de filas con municipio identificado; `null` si no se leyó ninguna. */
+  divipolaPercentage: number | null
   status: EtlStatus
 }
 
+/** Una regla incumplida en una carga. Nunca incluye el valor rechazado. */
 export type EtlValidationResult = {
   rule: string
-  records: string
-  passed: boolean
+  column: string | null
+  records: number
+  /** Primeras filas afectadas, numeradas como en la hoja de cálculo. */
+  sampleRows: number[]
+  severity: "rejection" | "adjustment"
+}
+
+export type EtlUploadOutcome = {
+  load: EtlLoad
+  missingColumns: string[]
+  unexpectedColumns: string[]
 }
 
 export type DatasetType = {

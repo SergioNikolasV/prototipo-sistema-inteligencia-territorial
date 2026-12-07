@@ -1,0 +1,22 @@
+/* Ficha municipal */
+.profile-panel { margin-top: 18px; padding: 16px 0 0; }
+.municipality-profile .panel-header { padding: 0 16px 12px; }
+.municipality-profile .data-table th[scope="row"] { font-weight: 700; text-align: left; }
+.profile-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 0.875rem; }
+.profile-nav a { color: var(--gov-cobalt); font-weight: 700; }
+.profile-nav span a { margin-left: 8px; padding: 2px 8px; border-radius: 6px; }
+.profile-nav a[aria-current="true"] { background: var(--gov-cobalt); color: #ffffff; }
+.level-tag { display: inline-flex; align-items: center; gap: 6px; }
+.level-tag i { width: 10px; height: 10px; border-radius: 50%; }
+.tooltip-link { text-decoration: none; }
+
+@media (min-width: 1100px) {
+  .profile-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media print {
+  .gov-topbar, .topbar, .gov-a11y-bar, .sidebar, .gov-breadcrumb, .profile-nav, .heading-actions,
+  .gov-back-to-top, .app-shell footer, .gov-skip-link { display: none !important; }
+  .app-frame, .main-content { display: block !important; margin: 0 !important; padding: 0 !important; }
+  .panel, .metric-card { break-inside: avoid; box-shadow: none !important; }
+}

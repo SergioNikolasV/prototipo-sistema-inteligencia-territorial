@@ -1,13 +1,21 @@
 import "server-only"
+import { getSessionToken } from "@/modules/identity"
+import { createApiClient } from "@/shared/infrastructure/api-client"
+import { env } from "@/shared/infrastructure/env"
 import { getMapDashboard as makeGetMapDashboard } from "../application/use-cases/queries/get-map-dashboard.use-case"
+import { getMunicipalityProfile as makeGetProfile } from "../application/use-cases/queries/get-municipality-profile.use-case"
 import { getWorkspaceCatalog as makeGetWorkspaceCatalog } from "../application/use-cases/queries/get-workspace-catalog.use-case"
-import { MockCatalogRepository } from "../infrastructure/catalog.repository.mock"
+import { staticCatalogRepository } from "../infrastructure/catalog.repository.static"
 import { GeoJsonTerritoryRepository } from "../infrastructure/geo/territory.repository.geojson"
-import { MockIndicatorRepository } from "../infrastructure/indicator.repository.mock"
+import { DemoIndicatorRepository } from "../infrastructure/indicator.repository.demo"
+import { HttpIndicatorRepository } from "../infrastructure/indicator.repository.http"
 
 const territoryRepository = new GeoJsonTerritoryRepository()
-const catalogRepository = new MockCatalogRepository()
-const indicatorRepository = new MockIndicatorRepository(() => territoryRepository.listFeatureCodes())
+const indicatorRepository = env.apiUrl
+  ? new HttpIndicatorRepository(createApiClient(getSessionToken))
+  : new DemoIndicatorRepository(territoryRepository)
 
-export const getWorkspaceCatalog = makeGetWorkspaceCatalog(territoryRepository, catalogRepository)
-export const getMapDashboard = makeGetMapDashboard(territoryRepository, indicatorRepository, catalogRepository)
+export const isDemoData = !env.apiUrl
+export const getWorkspaceCatalog = makeGetWorkspaceCatalog(territoryRepository, staticCatalogRepository)
+export const getMapDashboard = makeGetMapDashboard(territoryRepository, indicatorRepository, staticCatalogRepository)
+export const getMunicipalityProfile = makeGetProfile(indicatorRepository, staticCatalogRepository)

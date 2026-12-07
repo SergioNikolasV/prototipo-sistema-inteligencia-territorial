@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Fecha | 2026-12-07 · entrega prevista: 2026-12-10 |
-| Estado | **Propuesta pendiente de aprobación.** No hay código nuevo |
+| Estado | **Aprobado y en ejecución.** Avance en [`reportes/hito-3-backend-y-conexion.md`](reportes/hito-3-backend-y-conexion.md) |
 | Base | [`analisis-hito-2.md`](analisis-hito-2.md), [`plan-full-project.md`](plan-full-project.md), skill `nextjs-clean-architecture` |
 | Falta | Rúbrica del Hito 3: el alcance de la sección 1 es un supuesto |
 
-Si se aprueba, reemplaza para esta entrega el orden «base de datos y login al final».
+Para esta entrega reemplaza el orden «base de datos y login al final».
 
 ## 1. Alcance en tres días
 
@@ -44,7 +44,6 @@ El navegador nunca llama a FastAPI: sin CORS y con el token fuera de JavaScript.
 ```
 backend/
 ├── pyproject.toml
-├── migrations/
 ├── app/
 │   ├── main.py                    arma la aplicación
 │   ├── shared/{kernel,infrastructure}/
@@ -53,9 +52,10 @@ backend/
 │       ├── application/           casos de uso y puertos
 │       ├── infrastructure/        repositorios SQLAlchemy, lectura de archivos, JWT
 │       ├── api/                   rutas y esquemas Pydantic, sin reglas
-│       └── composition.py
+│   └── composition.py             une casos de uso y adaptadores
 └── tests/
-contracts/                         plantillas CSV y OpenAPI
+contracts/                         plantillas CSV
+supabase/migrations/               esquema SQL versionado
 ```
 
 | Next.js (skill) | FastAPI |

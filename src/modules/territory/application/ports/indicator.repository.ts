@@ -1,10 +1,9 @@
-import type { DepartmentGapSummary, GapTrend, KpiIndicator, NeedVsOffer } from "../../domain/indicators"
-import type { TerritoryIndicatorIndex } from "../../domain/territory-indicator"
+import type { MunicipalityProfile, TerritoryDashboard } from "../../domain/indicators"
+import type { TerritorialFilters } from "../../domain/territorial-filters"
 
 export interface IndicatorRepository {
-  getTerritoryIndicators(): Promise<TerritoryIndicatorIndex>
-  getNationalKpis(): Promise<KpiIndicator[]>
-  getNeedVsOffer(): Promise<NeedVsOffer[]>
-  getGapTrend(): Promise<GapTrend>
-  getDepartmentGapSummary(): Promise<DepartmentGapSummary[]>
+  /** El mapa cubre todo el país; departamento y municipio solo acotan resumen y gráficos. */
+  getDashboard(filters: TerritorialFilters): Promise<TerritoryDashboard>
+  /** `null` si el código no existe. */
+  getMunicipalityProfile(code: string, year: string): Promise<MunicipalityProfile | null>
 }

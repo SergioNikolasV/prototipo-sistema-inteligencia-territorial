@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useState } from "react"
+import Link from "next/link"
 import {
   GovAngleRightIcon,
   GovArrowRightIcon,
@@ -16,12 +17,14 @@ import { GovInfoTooltip } from "@/shared/ui/gov-info-tooltip"
 import { MetricCard } from "@/shared/ui/metric-card"
 import { PageHeading } from "@/shared/ui/page-heading"
 import { PrivacyFootnote } from "@/shared/ui/privacy-footnote"
-import { DEFAULT_MUNICIPALITY_CODE } from "../../application/client-rules"
+import { formatDay, formatMoney, formatNumber, formatPercent } from "@/shared/lib/format"
+import { DEFAULT_MUNICIPALITY_CODE, departmentOf } from "../../application/client-rules"
 import type { MapDashboardDto, TerritoryLayerDto } from "../../application/dto/territory.dto"
-import { BREACH_COLORS } from "../view-models/breach-palette.view-model"
+import { breachColor } from "../view-models/breach-palette.view-model"
 import { filterSummary } from "../view-models/filter-summary.view-model"
-import { iconForKpi } from "../view-models/kpi-icons.view-model"
-import { exportGapSummary } from "../view-models/map-export.view-model"
+import { KPI_ICONS } from "../view-models/kpi-icons.view-model"
+import { buildKpis } from "../view-models/kpis.view-model"
+import { exportDepartments } from "../view-models/map-export.view-model"
 import ColombiaMap from "./colombia-map"
 import { ComparativeChart } from "./comparative-chart"
 import { useTerritoryWorkspace } from "./territory-workspace"
@@ -32,10 +35,12 @@ const ZOOM = { min: 0.76, max: 1.5, step: 0.12 }
 export type MapViewProps = MapDashboardDto & {
   /** La URL trae filtros: se pidió aplicarlos. */
   isApplied: boolean
+  isDemo: boolean
 }
 
-export function MapView({ filters, focusCode, isApplied, territoryIndicators, kpis, needVsOffer, gapTrend, gapSummary }: MapViewProps) {
-  const { places, searchCode, revision } = useTerritoryWorkspace()
+export function MapView({ filters, focusCode, isApplied, isDemo, dashboard }: MapViewProps) {
+  const { places, catalogs, searchCode, revision } = useTerritoryWorkspace()
+  const { year, cutoff } = dashboard
   const [layer, setLayer] = useState<TerritoryLayerDto>("municipality")
   const [zoom, setZoom] = useState(1)
   const [gestureScale, setGestureScale] = useState(1)
@@ -53,7 +58,11 @@ export function MapView({ filters, focusCode, isApplied, territoryIndicators, kp
       places.find((place) => place.code === DEFAULT_MUNICIPALITY_CODE) ??
       places[0]
     : undefined
-  const selectedIndicator = selected ? territoryIndicators[selected.code] : undefined
+  const isDepartmentLayer = layer === "department"
+  const indicators = isDepartmentLayer ? dashboard.departments : dashboard.municipalities
+  const selectedIndicator = selected
+    ? indicators[isDepartmentLayer ? departmentOf(selected.code) : selected.code]
+    : undefined
 
   // Aplicar o limpiar filtros mueve la selección (ajuste de estado durante el render).
   const filterKey = [revision, isApplied, ...Object.values(filters)].join("|")
@@ -88,9 +97,9 @@ export function MapView({ filters, focusCode, isApplied, territoryIndicators, kp
         right={
           <>
             <span className="live-meta">
-              <span className="status-pulse" /> Corte de información · 30 sep 2025
+              <span className="status-pulse" /> Corte de información · {formatDay(cutoff)}
             </span>
-            <button className="outline-button export-button" type="button" onClick={() => exportGapSummary(gapSummary)}>
+            <button className="outline-button export-button" type="button" onClick={() => exportDepartments(Object.values(dashboard.departments), year)}>
               <GovDownloadIcon size={16} /> Exportar
             </button>
           </>
@@ -98,7 +107,7 @@ export function MapView({ filters, focusCode, isApplied, territoryIndicators, kp
       />
       {isApplied && !noteDismissed && (
         <div className="filter-applied-note" role="status" aria-live="polite">
-          <GovCheckCircleIcon size={16} /> Filtros aplicados ({filterSummary(filters, places)})
+          <GovCheckCircleIcon size={16} /> Filtros aplicados ({filterSummary(filters, catalogs)})
           <button type="button" onClick={() => setNoteDismissed(true)} aria-label="Descartar aviso de filtros">
             <GovCloseIcon size={14} />
           </button>
@@ -110,7 +119,7 @@ export function MapView({ filters, focusCode, isApplied, territoryIndicators, kp
           <p>Selecciona un municipio o usa los íconos de información (i) para conocer cada indicador.</p>
         </div>
         <span className="data-demo-label">
-          <span /> Datos agregados de demostración
+          <span /> {isDemo ? "Datos sintéticos de demostración" : "Datos agregados"}
         </span>
       </div>
       <section className="map-card" aria-label="Mapa interactivo de brechas municipales de Colombia">
@@ -182,7 +191,7 @@ export function MapView({ filters, focusCode, isApplied, territoryIndicators, kp
             layer={layer}
             zoom={zoom}
             selectedCode={selectedCode}
-            indicators={territoryIndicators}
+            indicators={indicators}
             onSelect={handleSelect}
             onGestureScaleChange={setGestureScale}
             resetSignal={resetSignal}
@@ -193,14 +202,14 @@ export function MapView({ filters, focusCode, isApplied, territoryIndicators, kp
                 <span
                   className="tooltip-dot"
                   style={{
-                    background: BREACH_COLORS[selectedIndicator.breachLevel],
-                    boxShadow: `0 0 0 3px ${BREACH_COLORS[selectedIndicator.breachLevel]}22`,
+                    background: breachColor(selectedIndicator.level),
+                    boxShadow: `0 0 0 3px ${breachColor(selectedIndicator.level)}22`,
                   }}
                 />
                 <div>
-                  <strong>{selected.name}</strong>
+                  <strong>{isDepartmentLayer ? selected.department : selected.name}</strong>
                   <small>
-                    {selected.department} · {selected.code}
+                    {isDepartmentLayer ? `Departamento · ${departmentOf(selected.code)}` : `${selected.department} · ${selected.code}`}
                   </small>
                 </div>
                 <button type="button" onClick={() => setSelectedCode("")} aria-label="Cerrar datos del municipio">
@@ -213,10 +222,10 @@ export function MapView({ filters, focusCode, isApplied, territoryIndicators, kp
                     Víctimas caracterizadas
                     <GovInfoTooltip
                       term="Víctimas caracterizadas"
-                      description="Total de personas incluidas en el Registro Único de Víctimas (RUV) con caracterización socioeconómica vigente en este municipio."
+                      description="Total agregado de personas caracterizadas en este territorio, según la información cargada."
                     />
                   </span>
-                  <strong>{selectedIndicator.characterizedVictims.toLocaleString("es-CO")}</strong>
+                  <strong>{formatNumber(selectedIndicator.persons ?? 0)}</strong>
                 </div>
                 <div>
                   <span style={{ display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>
@@ -226,7 +235,7 @@ export function MapView({ filters, focusCode, isApplied, territoryIndicators, kp
                       description="Recursos económicos y cupos de programas institucionales (ayuda humanitaria, educación, vivienda o reparación) asignados por el Estado a este territorio."
                     />
                   </span>
-                  <strong>${selectedIndicator.assignedOffer.toFixed(1).replace(".", ",")} mil M</strong>
+                  <strong>{formatMoney(selectedIndicator.assigned)}</strong>
                 </div>
                 <div>
                   <span style={{ display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>
@@ -236,15 +245,17 @@ export function MapView({ filters, focusCode, isApplied, territoryIndicators, kp
                       description="Porcentaje de necesidades identificadas en la población víctima caracterizada que aún no cuentan con atención o programa institucional asignado."
                     />
                   </span>
-                  <strong style={{ color: BREACH_COLORS[selectedIndicator.breachLevel] }}>{selectedIndicator.uncoveredGap}%</strong>
+                  <strong style={{ color: breachColor(selectedIndicator.level) }}>{formatPercent(selectedIndicator.gap)}</strong>
                 </div>
               </div>
-              <button type="button" className="tooltip-link">
-                Ver ficha agregada <GovArrowRightIcon size={14} />
-              </button>
+              {!isDepartmentLayer && (
+                <Link className="tooltip-link" href={`/mapa/municipio/${selected.code}?anio=${filters.year}`}>
+                  Ver ficha agregada <GovArrowRightIcon size={14} />
+                </Link>
+              )}
             </div>
           )}
-          <div className="map-attribution">Fuente: RNI · DANE · Corte 2025</div>
+          <div className="map-attribution">{isDemo ? "Datos sintéticos" : "Fuente: RNI"} · DANE · {year}</div>
           <div className="map-legend">
             <div className="legend-head">
               <strong style={{ display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>
@@ -271,17 +282,21 @@ export function MapView({ filters, focusCode, isApplied, territoryIndicators, kp
               <span>Baja / óptima</span>
               <small>&lt; 20%</small>
             </div>
+            <div>
+              <i className="severity-dot" style={{ background: breachColor(null) }} />
+              <span>Sin dato</span>
+            </div>
           </div>
         </div>
       </section>
       <div className="metrics-grid">
-        {kpis.map((kpi) => (
-          <MetricCard key={kpi.id} indicator={kpi} icon={iconForKpi(kpi.id)} />
+        {buildKpis(dashboard).map((kpi) => (
+          <MetricCard key={kpi.id} indicator={kpi} icon={KPI_ICONS[kpi.id]} />
         ))}
       </div>
       <div className="analytics-grid">
-        <ComparativeChart data={needVsOffer} />
-        <TrendPanel trend={gapTrend} />
+        <ComparativeChart data={dashboard.byProgram} year={year} />
+        <TrendPanel trend={dashboard.trend} year={year} />
       </div>
       <PrivacyFootnote
         message="Los indicadores presentados son agregados estadísticos. No se visualizan datos individuales ni identificadores personales."

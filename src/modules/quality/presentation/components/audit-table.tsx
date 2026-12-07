@@ -2,15 +2,13 @@
 
 import { useState } from "react"
 import {
-  GovAngleDownIcon,
-  GovArrowRightIcon,
   GovBriefcaseIcon,
   GovDownloadIcon,
-  GovFilterIcon,
   GovMapMarkerIcon,
   GovUsersIcon,
   type GovIcon,
 } from "@/shared/ui/govco-icons"
+import { formatDateTime, formatNumber, formatPercent } from "@/shared/lib/format"
 import type { DataSourceDto, DataSourceKindDto } from "../../application/dto/quality.dto"
 import { useAuditExport } from "../hooks/use-audit-export"
 
@@ -30,9 +28,6 @@ export function AuditTable({ sources }: { sources: DataSourceDto[] }) {
           <h2>Auditoría por dataset</h2>
           <p>Estado de las fuentes integradas y última fecha de actualización.</p>
         </div>
-        <button className="subtle-filter-button" type="button">
-          <GovFilterIcon size={14} /> Todas las fuentes <GovAngleDownIcon size={13} />
-        </button>
       </div>
       <div className="table-scroll">
         <table className="data-table audit-table">
@@ -47,8 +42,9 @@ export function AuditTable({ sources }: { sources: DataSourceDto[] }) {
             </tr>
           </thead>
           <tbody>
-            {sources.map(({ name, detail, refreshed, validity, records, kind }) => {
+            {sources.map(({ name, detail, refreshed, scores, records, kind }) => {
               const Icon = DATA_SOURCE_ICONS[kind]
+              const validity = scores?.validity ?? null
               return (
                 <tr key={name} className={selectedSource === name ? "audit-row-selected" : ""} onClick={() => setSelectedSource(name)}>
                   <td>
@@ -57,15 +53,15 @@ export function AuditTable({ sources }: { sources: DataSourceDto[] }) {
                       <div><strong>{name}</strong><span>{detail}</span></div>
                     </div>
                   </td>
-                  <td>{records}</td>
-                  <td>{refreshed}</td>
+                  <td>{formatNumber(records)}</td>
+                  <td>{refreshed ? formatDateTime(refreshed) : "—"}</td>
                   <td>
                     <div className="validity-cell">
-                      <div className="validity-bar"><span style={{ width: `${validity}%` }} /></div>
-                      <strong>{validity}%</strong>
+                      <div className="validity-bar"><span style={{ width: `${validity ?? 0}%` }} /></div>
+                      <strong>{formatPercent(validity)}</strong>
                     </div>
                   </td>
-                  <td><span className="quality-status"><span /> En línea</span></td>
+                  <td><span className="quality-status"><span /> {refreshed ? "Cargada" : "Sin cargas"}</span></td>
                   <td>
                     <button
                       type="button"
@@ -85,8 +81,7 @@ export function AuditTable({ sources }: { sources: DataSourceDto[] }) {
       </div>
       {error && <p className="export-error" role="alert">{error}</p>}
       <div className="table-footer">
-        <span><span className="status-pulse" /> 3 fuentes activas · Actualizado hace 2 horas</span>
-        <button type="button">Ver todas las fuentes <GovArrowRightIcon size={13} /></button>
+        <span>{sources.filter((source) => source.refreshed).length} de {sources.length} fuentes con cargas publicadas</span>
       </div>
     </section>
   )

@@ -6,16 +6,16 @@ export type DataSourceDto = DataSource
 export type DataSourceKindDto = DataSourceKind
 
 export type QualityDashboardDto = {
-  globalIndex: number
+  globalIndex: number | null
   minimumThreshold: number
-  isHealthy: boolean
-  globalTrend: string
-  dimensions: { id: QualityDimensionId; score: number; trend: string }[]
+  isHealthy: boolean | null
+  change: number | null
+  dimensions: { id: QualityDimensionId; score: number | null }[]
   sources: DataSourceDto[]
 }
 
 export type AuditReportDto = {
   source: string
-  measuredAt: string
-  dimensions: { id: QualityDimensionId; score: number }[]
+  measuredAt: string | null
+  dimensions: { id: QualityDimensionId; score: number | null }[]
 }

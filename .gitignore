@@ -21,6 +21,7 @@ yarn-error.log*
 
 # env files
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -28,3 +29,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# backend
+!backend/.env.example
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.import_linter_cache/
+backend/data/muestras/

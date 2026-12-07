@@ -13,3 +13,8 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
 export function isRole(value: unknown): value is Role {
   return ROLES.some((role) => role === value)
 }
+
+/** Solo el administrador incorpora datos. El backend aplica la misma regla. */
+export const canUpload = (role: Role): boolean => role === "Administrador"
+
+export const canViewLoads = (role: Role): boolean => role !== "Directivo"

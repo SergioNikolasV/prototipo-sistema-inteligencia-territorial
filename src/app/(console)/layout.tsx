@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { canViewLoads } from "@/modules/identity"
 import { signOutAction } from "@/modules/identity/presentation/actions/session.action"
 import { requireActor } from "@/modules/identity/presentation/require-actor"
 import { getWorkspaceCatalog } from "@/modules/territory/composition"
@@ -13,7 +14,13 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
   if (!result.ok) throw new Error(result.error)
   return (
     <TerritoryWorkspace {...result.value}>
-      <ConsoleShell user={actor} signOutAction={signOutAction} search={<MunicipalitySearch />} filters={<FiltersPanel />}>
+      <ConsoleShell
+        user={actor}
+        signOutAction={signOutAction}
+        search={<MunicipalitySearch />}
+        filters={<FiltersPanel />}
+        hiddenRoutes={canViewLoads(actor.role) ? [] : ["/etl"]}
+      >
         {children}
       </ConsoleShell>
     </TerritoryWorkspace>

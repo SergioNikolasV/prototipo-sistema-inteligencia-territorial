@@ -22,14 +22,18 @@ type ConsoleShellProps = {
   /** Piezas que aporta el módulo de territorio. */
   search: ReactNode
   filters: ReactNode
+  /** Módulos que el perfil actual no puede abrir. */
+  hiddenRoutes?: string[]
   children: ReactNode
 }
 
-export function ConsoleShell({ user, signOutAction, search, filters, children }: ConsoleShellProps) {
+export function ConsoleShell({ user, signOutAction, search, filters, hiddenRoutes = [], children }: ConsoleShellProps) {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const currentSection = ROUTE_LABELS[pathname] ?? "Consola territorial"
+  const currentSection = pathname.startsWith("/mapa/municipio/")
+    ? "Ficha municipal"
+    : (ROUTE_LABELS[pathname] ?? "Consola territorial")
 
   return (
     <>
@@ -46,7 +50,7 @@ export function ConsoleShell({ user, signOutAction, search, filters, children }:
         />
         <AccessibilityBar />
         <div className="app-frame">
-          <Sidebar filters={filters} mobileOpen={mobileOpen} closeMobile={() => setMobileOpen(false)} />
+          <Sidebar filters={filters} hiddenRoutes={hiddenRoutes} mobileOpen={mobileOpen} closeMobile={() => setMobileOpen(false)} />
           <section id="contenido-principal" className="main-content" aria-label="Contenido principal">
             <div className="main-inner">
               <nav className="gov-breadcrumb" aria-label="Miga de pan">

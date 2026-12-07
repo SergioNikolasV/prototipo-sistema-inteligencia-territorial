@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { countActiveFilters } from "../../application/client-rules"
+import { countActiveFilters, departmentOf } from "../../application/client-rules"
 import type { FilterKeyDto } from "../../application/dto/territory.dto"
 import { useTerritoryWorkspace } from "./territory-workspace"
 
@@ -28,6 +28,11 @@ export function FiltersPanel() {
   const [feedback, setFeedback] = useState<string>("")
 
   const activeCount = countActiveFilters(filters)
+  // Con un departamento elegido, la lista de municipios se limita a los suyos.
+  const optionsFor = (key: FilterKeyDto) =>
+    key !== "municipality" || filters.department === "all"
+      ? catalogs[key]
+      : catalogs[key].filter((option) => option.value === "all" || departmentOf(option.value) === filters.department)
 
   const handleApply = () => {
     applyFilters()
@@ -57,9 +62,10 @@ export function FiltersPanel() {
             onChange={(event) => {
               setFeedback("")
               setDraftFilter(key, event.target.value)
+              if (key === "department") setDraftFilter("municipality", "all")
             }}
           >
-            {catalogs[key].map((option) => (
+            {optionsFor(key).map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
