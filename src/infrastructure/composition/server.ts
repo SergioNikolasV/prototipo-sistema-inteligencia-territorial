@@ -7,18 +7,15 @@ import "server-only"
 import { listMunicipalities } from "@/application/use-cases/territory"
 import { getDepartmentGapSummary, getGapTrend, getNationalKpis, getNeedVsOffer, getTerritoryIndicators } from "@/application/use-cases/indicators"
 import { listDatasetTypes, listEtlLoads } from "@/application/use-cases/etl"
-import { getQualityDimensions, getQualityOverview, listDataSources } from "@/application/use-cases/quality"
 import { getFilterCatalogs } from "@/application/use-cases/catalogs"
 import { GeoJsonTerritoryRepository } from "../geo/geojson-territory.repository"
 import { MockIndicatorRepository } from "../mock/indicator.mock-repository"
 import { MockEtlRepository } from "../mock/etl.mock-repository"
-import { MockQualityRepository } from "../mock/quality.mock-repository"
 import { MockCatalogRepository } from "../mock/catalog.mock-repository"
 
 const territoryRepository = new GeoJsonTerritoryRepository()
 const indicatorRepository = new MockIndicatorRepository(() => territoryRepository.listFeatureCodes())
 const etlRepository = new MockEtlRepository()
-const qualityRepository = new MockQualityRepository()
 const catalogRepository = new MockCatalogRepository()
 
 export const territory = {
@@ -36,12 +33,6 @@ export const indicators = {
 export const etl = {
   listLoads: listEtlLoads(etlRepository),
   listDatasetTypes: listDatasetTypes(etlRepository),
-}
-
-export const quality = {
-  listSources: listDataSources(qualityRepository),
-  getOverview: getQualityOverview(qualityRepository),
-  getDimensions: getQualityDimensions(qualityRepository),
 }
 
 export const catalogs = {

@@ -1,12 +1,10 @@
 import type { CSSProperties } from "react"
-import type { QualityOverview } from "@/domain/quality/data-source"
 import { GovAwardIcon, GovCheckCircleIcon } from "@/shared/ui/govco-icons"
+import type { QualityDashboardDto } from "../../application/dto/quality.dto"
+import { formatPercent } from "../view-models/quality.view-model"
 
-const formatPercent = (value: number) => value.toLocaleString("es-CO", { maximumFractionDigits: 1 })
-
-export function QualityOverviewPanel({ overview }: { overview: QualityOverview }) {
-  const { globalIndex, minimumThreshold } = overview
-  const isHealthy = globalIndex >= minimumThreshold
+export function QualityOverviewPanel({ data }: { data: QualityDashboardDto }) {
+  const { globalIndex, minimumThreshold, isHealthy, globalTrend } = data
   const gaugeStyle = { "--gauge-deg": `${globalIndex * 3.6}deg` } as CSSProperties
   const barStyle = { "--quality-index": `${globalIndex}%` } as CSSProperties
   return (
@@ -18,7 +16,7 @@ export function QualityOverviewPanel({ overview }: { overview: QualityOverview }
           <p>Resultado agregado de las fuentes activas en la Red Nacional de Información.</p>
           <div className="quality-score-meta">
             <span className="quality-score-badge"><GovCheckCircleIcon size={14} /> {isHealthy ? "Saludable" : "Bajo el umbral"}</span>
-            <span>+2,4 pp vs. trimestre anterior</span>
+            <span>{globalTrend} vs. trimestre anterior</span>
           </div>
         </div>
         <div className="quality-gauge-wrap">

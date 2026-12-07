@@ -1,13 +1,28 @@
 "use client"
 
 import { useState } from "react"
-import type { DataSource } from "@/domain/quality/data-source"
-import { GovAngleDownIcon, GovArrowRightIcon, GovDownloadIcon, GovFilterIcon } from "@/shared/ui/govco-icons"
-import { DATA_SOURCE_ICONS } from "../../shared/kpi-icons"
-import { exportAudit } from "./quality-export"
+import {
+  GovAngleDownIcon,
+  GovArrowRightIcon,
+  GovBriefcaseIcon,
+  GovDownloadIcon,
+  GovFilterIcon,
+  GovMapMarkerIcon,
+  GovUsersIcon,
+  type GovIcon,
+} from "@/shared/ui/govco-icons"
+import type { DataSourceDto, DataSourceKindDto } from "../../application/dto/quality.dto"
+import { useAuditExport } from "../hooks/use-audit-export"
 
-export function AuditTable({ sources }: { sources: DataSource[] }) {
+const DATA_SOURCE_ICONS: Record<DataSourceKindDto, GovIcon> = {
+  population: GovUsersIcon,
+  programs: GovBriefcaseIcon,
+  divipola: GovMapMarkerIcon,
+}
+
+export function AuditTable({ sources }: { sources: DataSourceDto[] }) {
   const [selectedSource, setSelectedSource] = useState<string | null>(null)
+  const { exportAudit, isExporting, error } = useAuditExport()
   return (
     <section className="panel audit-panel">
       <div className="panel-header">
@@ -55,6 +70,7 @@ export function AuditTable({ sources }: { sources: DataSource[] }) {
                     <button
                       type="button"
                       className="download-row-button"
+                      disabled={isExporting}
                       onClick={(event) => { event.stopPropagation(); exportAudit(name) }}
                       aria-label={`Descargar reporte de auditoría: ${name}`}
                     >
@@ -67,6 +83,7 @@ export function AuditTable({ sources }: { sources: DataSource[] }) {
           </tbody>
         </table>
       </div>
+      {error && <p className="export-error" role="alert">{error}</p>}
       <div className="table-footer">
         <span><span className="status-pulse" /> 3 fuentes activas · Actualizado hace 2 horas</span>
         <button type="button">Ver todas las fuentes <GovArrowRightIcon size={13} /></button>

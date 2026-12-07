@@ -3,7 +3,7 @@
 import { useState } from "react"
 import type { DatasetType, EtlLoad } from "@/domain/etl/etl-load"
 import { etlActions } from "@/infrastructure/composition/etl.client"
-import { PageHeading } from "../../shared/PageHeading"
+import { PageHeading } from "@/shared/ui/PageHeading"
 import { PrivacyFootnote } from "../../shared/PrivacyFootnote"
 import { ExceptionModal } from "./ExceptionModal"
 import { LoadsTable } from "./LoadsTable"

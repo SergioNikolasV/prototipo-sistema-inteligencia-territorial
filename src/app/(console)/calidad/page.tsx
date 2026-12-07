@@ -1,9 +1,9 @@
-import { quality } from "@/infrastructure/composition/server"
 import { requireActor } from "@/modules/identity/presentation/require-actor"
-import { QualityView } from "@/presentation/features/quality/QualityView"
+import { getQualityDashboard } from "@/modules/quality/composition"
+import { QualityDashboard } from "@/modules/quality/presentation/components/QualityDashboard"
 
 export default async function QualityPage() {
-  await requireActor()
-  const [sources, overview, dimensions] = await Promise.all([quality.listSources(), quality.getOverview(), quality.getDimensions()])
-  return <QualityView sources={sources} overview={overview} dimensions={dimensions} />
+  const result = await getQualityDashboard(await requireActor())
+  if (!result.ok) throw new Error(result.error)
+  return <QualityDashboard data={result.value} />
 }

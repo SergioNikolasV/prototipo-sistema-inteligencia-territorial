@@ -19,8 +19,8 @@ import {
   GovZoomOutIcon,
 } from "@/shared/ui/govco-icons"
 import { GovInfoTooltip } from "../../shared/GovInfoTooltip"
-import { MetricCard } from "../../shared/MetricCard"
-import { PageHeading } from "../../shared/PageHeading"
+import { MetricCard } from "@/shared/ui/MetricCard"
+import { PageHeading } from "@/shared/ui/PageHeading"
 import { PrivacyFootnote } from "../../shared/PrivacyFootnote"
 import { iconForKpi } from "../../shared/kpi-icons"
 import { ComparativeChart } from "../indicators/ComparativeChart"
