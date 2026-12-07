@@ -1,15 +1,21 @@
 import type { ReactNode } from "react"
-import { catalogs, territory } from "@/infrastructure/composition/server"
 import { signOutAction } from "@/modules/identity/presentation/actions/session.actions"
 import { requireActor } from "@/modules/identity/presentation/require-actor"
-import { ConsoleShell } from "@/presentation/shell/ConsoleShell"
+import { getWorkspaceCatalog } from "@/modules/territory/composition"
+import { FiltersPanel } from "@/modules/territory/presentation/components/FiltersPanel"
+import { MunicipalitySearch } from "@/modules/territory/presentation/components/MunicipalitySearch"
+import { TerritoryWorkspace } from "@/modules/territory/presentation/components/TerritoryWorkspace"
+import { ConsoleShell } from "@/shared/ui/shell/ConsoleShell"
 
 export default async function ConsoleLayout({ children }: { children: ReactNode }) {
   const actor = await requireActor()
-  const [places, filterCatalogs] = await Promise.all([territory.listMunicipalities(), catalogs.getFilterCatalogs()])
+  const result = await getWorkspaceCatalog(actor)
+  if (!result.ok) throw new Error(result.error)
   return (
-    <ConsoleShell actor={actor} signOutAction={signOutAction} places={places} catalogs={filterCatalogs}>
-      {children}
-    </ConsoleShell>
+    <TerritoryWorkspace {...result.value}>
+      <ConsoleShell user={actor} signOutAction={signOutAction} search={<MunicipalitySearch />} filters={<FiltersPanel />}>
+        {children}
+      </ConsoleShell>
+    </TerritoryWorkspace>
   )
 }

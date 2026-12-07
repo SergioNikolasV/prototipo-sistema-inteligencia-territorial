@@ -1,15 +1,13 @@
-import { indicators } from "@/infrastructure/composition/server"
 import { requireActor } from "@/modules/identity/presentation/require-actor"
-import { MapView } from "@/presentation/features/map/MapView"
+import { getMapDashboard } from "@/modules/territory/composition"
+import { MapView } from "@/modules/territory/presentation/components/MapView"
+import { parseFilterParams } from "@/modules/territory/presentation/view-models/filter-params"
 
-export default async function MapPage() {
-  await requireActor()
-  const [territoryIndicators, kpis, needVsOffer, gapTrend, gapSummary] = await Promise.all([
-    indicators.getTerritoryIndicators(),
-    indicators.getNationalKpis(),
-    indicators.getNeedVsOffer(),
-    indicators.getGapTrend(),
-    indicators.getDepartmentGapSummary(),
-  ])
-  return <MapView territoryIndicators={territoryIndicators} kpis={kpis} needVsOffer={needVsOffer} gapTrend={gapTrend} gapSummary={gapSummary} />
+type MapPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+
+export default async function MapPage({ searchParams }: MapPageProps) {
+  const requested = parseFilterParams(await searchParams)
+  const result = await getMapDashboard(await requireActor(), requested)
+  if (!result.ok) throw new Error(result.error)
+  return <MapView {...result.value} isApplied={Object.keys(requested).length > 0} />
 }

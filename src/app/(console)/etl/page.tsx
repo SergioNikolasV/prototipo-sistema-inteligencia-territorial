@@ -1,9 +1,9 @@
-import { etl } from "@/infrastructure/composition/server"
+import { getEtlWorkspace } from "@/modules/etl/composition"
+import { EtlDashboard } from "@/modules/etl/presentation/components/EtlDashboard"
 import { requireActor } from "@/modules/identity/presentation/require-actor"
-import { EtlView } from "@/presentation/features/etl/EtlView"
 
 export default async function EtlPage() {
-  await requireActor()
-  const [loads, datasetTypes] = await Promise.all([etl.listLoads(), etl.listDatasetTypes()])
-  return <EtlView initialLoads={loads} datasetTypes={datasetTypes} />
+  const result = await getEtlWorkspace(await requireActor())
+  if (!result.ok) throw new Error(result.error)
+  return <EtlDashboard {...result.value} />
 }

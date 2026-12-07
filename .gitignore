@@ -3,6 +3,9 @@
 # dependencies
 /node_modules
 
+# geometrías generadas por scripts/build-geo.mjs
+/public/geo/
+
 # next.js
 /.next/
 /out/

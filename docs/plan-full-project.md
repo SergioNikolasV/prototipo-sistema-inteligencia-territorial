@@ -8,6 +8,7 @@
 | Documento previo | [`plan-clean-architecture.md`](plan-clean-architecture.md) |
 | Punto de partida | Arquitectura completada según el documento previo (compuerta G0) |
 | Meta | Proyecto funcional: MVP (HU-01 a HU-08), luego HU-09 a HU-13. HU-14 fuera de Fase 1 |
+| Orden de trabajo | Sección 9.1: la base de datos y el login real van al final |
 
 Lo marcado como **(propuesta)** no está definido en los hitos y requiere aprobación.
 
@@ -355,21 +356,33 @@ Comparar con el histórico del mismo municipio. Atención: desviación ≥ 2 σ.
 
 ## 9. Hoja de ruta por fases
 
-| Fase | Sprint (propuesta) | Contenido | SP | Depende de |
-|---|---|---|---|---|
-| G0 | previo | Arquitectura limpia completa | — | — |
-| 1 | S0 | Definición y fundaciones | — | G0, D01 |
-| 2 | S1 | Identidad y acceso | 5 | 1, D10 |
-| 3 | S2–S3 | ETL, privacidad y fallas | 21 | 2, D08, D09 |
-| 4 | S3 | Calidad | 5 | 3, D05 |
-| 5 | S4 | Brechas y mapa | 16 | 3, D02–D04 |
-| 6 | S5 | Accesibilidad, endurecimiento y **entrega MVP** | 8 | 2–5, D11 |
-| 7 | S6 | Exportación y vistas | 8 | MVP |
-| 8 | S7 | Alertas | 5 | MVP, D06, D07 |
-| 9 | S8 | Sincronización | 8 | MVP, D12 |
-| 10 | S9 | Comparación temporal | 5 | Series históricas |
+### 9.1 Orden de ejecución
 
-El equipo aún no tiene velocidad medida y la carga por sprint es desigual: recalibrar con Planning Poker tras S1 y dividir lo que no quepa. HU-08 se exige desde el primer sprint; la fase 6 es su auditoría.
+**Decisión (2026-12-07): la base de datos y el login real se implementan al final.** Hasta entonces se trabaja con datos sintéticos y la sesión de demostración. Esto reemplaza el orden por sprints de la versión anterior.
+
+Las «fases» 1 a 10 de más abajo son **bloques temáticos de tareas**, no el orden de trabajo. El orden es el de estas etapas:
+
+| Etapa | Contenido | Tareas | Depende de |
+|---|---|---|---|
+| **G0** | Arquitectura limpia completa | Fases 0 a 7 del plan de arquitectura | — |
+| **A** | Producto sobre datos de ejemplo: mapa y ficha | F1-03, F1-04, F1-05, F5-01, F5-03 a F5-06, F5-08 a F5-10 | G0, D02 a D04 |
+| **B** | Producto sobre datos de ejemplo: carga y privacidad (se procesa sin guardar) | F3-01, F3-02, F3-04, F3-05, F3-07 a F3-09, F3-11 | G0, D08, D09 |
+| **C** | Calidad y accesibilidad | F4-02, F4-03, F4-05, F6-01 a F6-07 | A y B |
+| **D** | Incrementos que admiten datos de ejemplo: exportación (HU-10, HU-11), alertas (HU-09), comparación temporal (HU-13) | Fases 7, 8 y 10, sin lo que requiera guardar | A, D06, D07 |
+| **E** | Servidor y base de datos | F1-06, F1-08, F3-03, F3-06, F3-10, F4-01, F4-04, F5-02, F5-07, fase 9 y el guardado de la fase 8 | D01, D12 |
+| **F** | Login real y permisos | Fase 2 completa y «vistas en el perfil» (fase 7) | E, D10 |
+| **G** | Endurecimiento y entrega | F6-08 a F6-10, D11 | E y F |
+
+Ya cubierto durante G0: F3-12 (inyección de fórmulas) y F4-06 (reporte de auditoría descargable). F1-01, F1-02 y F1-07 pueden avanzar en cualquier momento.
+
+Consecuencias de este orden:
+
+- **El MVP no se puede entregar antes de las etapas E y F**, porque incluye HU-04 (acceso) y exige datos reales.
+- Los incrementos de la etapa D se adelantan al MVP, pero solo como demostración sobre datos sintéticos.
+- Hasta la etapa F no se conecta ninguna fuente real: la sesión de demostración no protege información.
+- Las reglas que en las etapas A a D se escriban en TypeScript tendrán que trasladarse o duplicarse si D01 confirma un backend en otro lenguaje. Conviene decidir D01 antes de la etapa B.
+
+HU-08 (accesibilidad) se exige desde la etapa A; la etapa C es su auditoría. El equipo aún no tiene velocidad medida: estimar cada etapa antes de iniciarla.
 
 ### G0 · Compuerta de entrada
 - [ ] Fases 0 a 7 del plan de arquitectura cerradas.
@@ -546,7 +559,7 @@ La eficiencia (−65 %), la calidad y el rechazo se reportan solo con mediciones
 | Fuga de PII | Crítico | Detección temprana, pruebas negativas, revisión legal |
 | Esquemas heterogéneos y cambiantes | Medio | Plantillas versionadas y alias |
 | Rendimiento con más de 1.100 polígonos | Medio | Simplificación, caché, prueba técnica en D02 |
-| Alcance mayor que la capacidad | Alto | Priorizar MVP; recalibrar tras S1 |
+| Alcance mayor que la capacidad | Alto | Priorizar MVP; estimar cada etapa antes de iniciarla |
 | Resistencia al cambio | Medio | Capacitación, demos, exportación a Excel |
 | Cifras inconsistentes entre vistas | Medio | Un solo motor de cálculo y fecha de corte visible |
 
@@ -557,11 +570,12 @@ Validación pendiente (Hito 1): (1) roles y permisos; (2) contratos y reglas DIV
 ## 14. Arranque del desarrollo
 
 - [ ] G0 cumplida.
-- [ ] Node 26.13.0, pnpm 12.18.0, Python 3.12+ y Docker instalados (Python y Docker: propuesta).
+- [x] Node 26.13.0 y pnpm 12.18.0 instalados.
+- [ ] Python 3.12+ y Docker instalados (propuesta; no se necesitan hasta la etapa E).
 - [ ] Responsable asignado a cada decisión D01–D12.
 - [ ] Backlog cargado en la herramienta del equipo con los ID de este plan.
 - [ ] Ramas por historia y revisión obligatoria.
-- [ ] Primer paso: F1-01 y F1-02.
+- [ ] Primer paso tras G0: etapa A (ver 9.1), con F1-01 y F1-02 en paralelo.
 
 ---
 
