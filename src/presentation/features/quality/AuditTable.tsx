@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import type { DataSource } from "@/domain/quality/data-source"
-import { GovAngleDownIcon, GovArrowRightIcon, GovDownloadIcon, GovFilterIcon } from "../../shared/govco-icons"
+import { GovAngleDownIcon, GovArrowRightIcon, GovDownloadIcon, GovFilterIcon } from "@/shared/ui/govco-icons"
 import { DATA_SOURCE_ICONS } from "../../shared/kpi-icons"
 import { exportAudit } from "./quality-export"
 

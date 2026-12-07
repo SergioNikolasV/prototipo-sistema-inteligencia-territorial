@@ -66,6 +66,7 @@ const sharedPolicies = [
   { from: from("shared-ui"), allow: to(["shared-ui", "shared-lib", "kernel"]) },
   { from: from("shared-infrastructure"), allow: to(["shared-infrastructure", "shared-lib", "kernel"]) },
   { from: from("module-api"), allow: sameModule(["domain", "application", "presentation", "composition"]) },
+  { from: { file: { categories: "proxy" } }, allow: to(["composition", "module-api"]) },
   {
     from: from("app"),
     allow: to([
@@ -84,6 +85,7 @@ export const boundariesConfig = (severity = "warn") => ({
   settings: {
     "boundaries/include": ["src/**/*"],
     "boundaries/elements": ELEMENTS,
+    "boundaries/files": [{ pattern: "src/proxy.ts", category: "proxy" }],
     "import/resolver": { typescript: { alwaysTryTypes: true } },
   },
   rules: {

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 import type { QualityOverview } from "@/domain/quality/data-source"
-import { GovAwardIcon, GovCheckCircleIcon } from "../../shared/govco-icons"
+import { GovAwardIcon, GovCheckCircleIcon } from "@/shared/ui/govco-icons"
 
 const formatPercent = (value: number) => value.toLocaleString("es-CO", { maximumFractionDigits: 1 })
 

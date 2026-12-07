@@ -1,4 +1,4 @@
-import { GovShieldCheckIcon } from "../../shared/govco-icons"
+import { GovShieldCheckIcon } from "@/shared/ui/govco-icons"
 
 export function PrivacyBanner() {
   return (

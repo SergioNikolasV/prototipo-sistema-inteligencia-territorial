@@ -8,7 +8,7 @@ import {
   GovCloseIcon,
   GovExclamationTriangleIcon,
   GovShieldCheckIcon,
-} from "../../shared/govco-icons"
+} from "@/shared/ui/govco-icons"
 import { StatusPill } from "../../shared/StatusPill"
 
 export function ExceptionModal({ row, onClose }: { row: EtlLoad | null; onClose: () => void }) {

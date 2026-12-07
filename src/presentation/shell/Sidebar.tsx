@@ -14,7 +14,7 @@ import {
   GovQuestionCircleIcon,
   GovShieldCheckIcon,
   GovSlidersIcon,
-} from "../shared/govco-icons"
+} from "@/shared/ui/govco-icons"
 import { FiltersPanel } from "./FiltersPanel"
 
 const NAV_ITEMS = [

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import type { EtlLoad } from "@/domain/etl/etl-load"
-import { GovArrowRightIcon, GovArrowUpRightIcon, GovDownloadIcon, GovFileIcon } from "../../shared/govco-icons"
+import { GovArrowRightIcon, GovArrowUpRightIcon, GovDownloadIcon, GovFileIcon } from "@/shared/ui/govco-icons"
 import { StatusPill } from "../../shared/StatusPill"
 import { exportLoadHistory, exportLoadReceipt } from "./etl-export"
 

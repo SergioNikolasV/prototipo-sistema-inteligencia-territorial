@@ -2,7 +2,6 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Nunito_Sans } from 'next/font/google'
 import '@/styles/globals.css'
-import { SessionProvider } from '@/presentation/providers/SessionProvider'
 import { env } from '@/shared/infrastructure/env'
 
 const nunitoSans = Nunito_Sans({
@@ -48,7 +47,7 @@ export default function RootLayout({
   return (
     <html lang="es" className={nunitoSans.variable}>
       <body className="antialiased">
-        <SessionProvider>{children}</SessionProvider>
+        {children}
         {env.isProduction && <Analytics />}
       </body>
     </html>

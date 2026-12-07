@@ -1,6 +1,6 @@
 "use client"
 
-import { GovAngleUpIcon, GovExternalLinkIcon, GovShieldCheckIcon } from "../shared/govco-icons"
+import { GovAngleUpIcon, GovExternalLinkIcon, GovShieldCheckIcon } from "@/shared/ui/govco-icons"
 
 export function GovFooter() {
   function scrollToTop() {

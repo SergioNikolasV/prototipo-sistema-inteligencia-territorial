@@ -17,7 +17,7 @@ import {
   GovMapMarkerIcon,
   GovZoomInIcon,
   GovZoomOutIcon,
-} from "../../shared/govco-icons"
+} from "@/shared/ui/govco-icons"
 import { GovInfoTooltip } from "../../shared/GovInfoTooltip"
 import { MetricCard } from "../../shared/MetricCard"
 import { PageHeading } from "../../shared/PageHeading"

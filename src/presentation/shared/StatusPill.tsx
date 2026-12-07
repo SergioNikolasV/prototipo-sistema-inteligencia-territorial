@@ -1,5 +1,5 @@
 import type { EtlStatus } from "@/domain/etl/etl-load"
-import { GovCheckCircleIcon, GovExclamationTriangleIcon, GovTimesCircleIcon } from "./govco-icons"
+import { GovCheckCircleIcon, GovExclamationTriangleIcon, GovTimesCircleIcon } from "@/shared/ui/govco-icons"
 
 const STATUS_CLASS: Record<EtlStatus, string> = { Exitoso: "status-success", Ajustado: "status-warning", Falla: "status-error" }
 

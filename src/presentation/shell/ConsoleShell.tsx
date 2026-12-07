@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { CheckCircle2, ChevronRight } from "lucide-react"
 import { DEFAULT_FILTERS, type FilterCatalogs, type FilterKey, type TerritorialFilters } from "@/domain/filters/territorial-filters"
 import type { Municipality } from "@/domain/territory/municipality"
-import { useSession } from "../providers/SessionProvider"
+import type { ActorDto } from "@/modules/identity"
 import { AccessibilityBar } from "./AccessibilityBar"
 import { ConsoleContext, type ConsoleState } from "./console-context"
 import { emitFiltersApplied, emitFiltersCleared } from "./filter-events"
@@ -16,7 +16,6 @@ import { Sidebar } from "./Sidebar"
 import { TopBar } from "./TopBar"
 
 const MAP_ROUTE = "/mapa"
-const LOGIN_ROUTE = "/login"
 
 const ROUTE_LABELS: Record<string, string> = {
   "/mapa": "Visor GIS",
@@ -24,10 +23,15 @@ const ROUTE_LABELS: Record<string, string> = {
   "/calidad": "Calidad de datos",
 }
 
-type ConsoleShellProps = { places: Municipality[]; catalogs: FilterCatalogs; children: ReactNode }
+type ConsoleShellProps = {
+  actor: ActorDto
+  signOutAction: () => Promise<void>
+  places: Municipality[]
+  catalogs: FilterCatalogs
+  children: ReactNode
+}
 
-export function ConsoleShell({ places, catalogs, children }: ConsoleShellProps) {
-  const { authenticated, role, logout } = useSession()
+export function ConsoleShell({ actor, signOutAction, places, catalogs, children }: ConsoleShellProps) {
   const router = useRouter()
   const pathname = usePathname()
   const [searchCode, setSearchCode] = useState("")
@@ -35,18 +39,12 @@ export function ConsoleShell({ places, catalogs, children }: ConsoleShellProps) 
   const [toast, setToast] = useState("")
   const [filters, setFilters] = useState<TerritorialFilters>(DEFAULT_FILTERS)
 
-  useEffect(() => {
-    if (!authenticated) router.replace(LOGIN_ROUTE)
-  }, [authenticated, router])
-
   const contextValue = useMemo<ConsoleState>(() => ({
     places,
     filters,
     searchCode,
     openMobileMenu: () => setMobileOpen(true),
   }), [places, filters, searchCode])
-
-  if (!authenticated) return null
 
   const setFilter = (key: FilterKey, value: string) => setFilters((current) => ({ ...current, [key]: value }))
 
@@ -78,9 +76,9 @@ export function ConsoleShell({ places, catalogs, children }: ConsoleShellProps) 
       <main className="app-shell">
         <GovTopBar />
         <TopBar
-          role={role}
+          actor={actor}
           places={places}
-          onLogout={logout}
+          signOutAction={signOutAction}
           onSelectMunicipality={selectMunicipality}
           onOpenMobileMenu={() => setMobileOpen(true)}
         />

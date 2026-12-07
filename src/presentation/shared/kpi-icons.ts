@@ -10,7 +10,7 @@ import {
   GovMapMarkerIcon,
   GovUsersIcon,
   type GovIcon,
-} from "./govco-icons"
+} from "@/shared/ui/govco-icons"
 
 /** Resolución de íconos en presentación: el dominio solo expone identificadores. */
 export const KPI_ICONS: Record<string, GovIcon> = {

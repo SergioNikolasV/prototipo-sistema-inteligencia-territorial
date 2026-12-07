@@ -10,7 +10,7 @@ import {
   GovShieldCheckIcon,
   GovTrashIcon,
   GovUploadIcon,
-} from "../../shared/govco-icons"
+} from "@/shared/ui/govco-icons"
 
 /** Los mensajes de error se redactan en presentación; el dominio solo expone códigos (skill §11). */
 const REJECTION_MESSAGES: Record<EtlFileRejection, (fileName: string) => string> = {

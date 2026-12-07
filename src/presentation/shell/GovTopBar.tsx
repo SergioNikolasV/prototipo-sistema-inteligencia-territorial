@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { GovGlobeIcon } from "../shared/govco-icons"
+import { GovGlobeIcon } from "@/shared/ui/govco-icons"
 
 export function GovTopBar() {
   const [lang, setLang] = useState<"ES" | "EN">("ES")

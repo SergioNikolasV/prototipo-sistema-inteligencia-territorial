@@ -1,10 +1,7 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
-import { useRouter } from "next/navigation"
-import { DEFAULT_ROLE, ROLES, type Role } from "@/domain/auth/role"
-import { useSession } from "../../providers/SessionProvider"
-import { Brand } from "../../shared/Brand"
+import { useActionState, useState } from "react"
+import { Brand } from "@/shared/ui/Brand"
 import {
   GovArrowRightIcon,
   GovCheckIcon,
@@ -12,23 +9,17 @@ import {
   GovLockIcon,
   GovShieldCheckIcon,
   GovUserIcon,
-} from "../../shared/govco-icons"
+} from "@/shared/ui/govco-icons"
+import type { DemoProfilesDto } from "../../application/dto/identity.dto"
+import { signInAction } from "../actions/session.actions"
 
-const HOME_ROUTE = "/mapa"
-
-export function LoginScreen() {
-  const { login } = useSession()
-  const router = useRouter()
-  const [role, setRole] = useState<Role>(DEFAULT_ROLE)
+export function LoginScreen({ roles, defaultRole }: DemoProfilesDto) {
+  const [state, formAction, isPending] = useActionState(signInAction, { error: "" })
+  const [role, setRole] = useState(defaultRole)
+  // Campos ilustrativos: no llevan `name`, así que su contenido nunca sale del navegador.
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    login(role)
-    router.push(HOME_ROUTE)
-  }
 
   return (
     <main className="login-screen">
@@ -49,7 +40,8 @@ export function LoginScreen() {
             <h1 id="login-title">Bienvenido a la RNI</h1>
             <p>Consulta información agregada para orientar decisiones que transforman los territorios.</p>
           </div>
-          <form className="login-form" onSubmit={handleSubmit}>
+          <form className="login-form" action={formAction}>
+            <input type="hidden" name="role" value={role} />
             <label className="field-label" htmlFor="login-email">Usuario / Correo</label>
             <div className="input-shell">
               <GovUserIcon size={17} />
@@ -68,7 +60,7 @@ export function LoginScreen() {
             <fieldset className="role-fieldset">
               <legend className="field-label">Selecciona tu perfil de demostración</legend>
               <div className="role-options">
-                {ROLES.map((item) => (
+                {roles.map((item) => (
                   <button type="button" key={item} className={`role-option ${role === item ? "selected" : ""}`} onClick={() => setRole(item)} aria-pressed={role === item}>
                     <span className="role-check">{role === item && <GovCheckIcon size={12} />}</span>
                     <span>{item}</span>
@@ -76,7 +68,8 @@ export function LoginScreen() {
                 ))}
               </div>
             </fieldset>
-            <button className="primary-button login-submit" type="submit">
+            {state.error && <p role="alert">{state.error}</p>}
+            <button className="primary-button login-submit" type="submit" disabled={isPending}>
               Iniciar sesión <GovArrowRightIcon size={17} />
             </button>
           </form>
@@ -84,7 +77,7 @@ export function LoginScreen() {
             <div className="legal-icon"><GovShieldCheckIcon size={17} /></div>
             <div>
               <strong>Privacidad desde el diseño</strong>
-              <p>Este prototipo no autentica ni almacena credenciales o datos personales.</p>
+              <p>Acceso de demostración: no es autenticación real. No se envían ni almacenan credenciales; solo el perfil elegido, en una cookie temporal.</p>
             </div>
           </div>
         </section>

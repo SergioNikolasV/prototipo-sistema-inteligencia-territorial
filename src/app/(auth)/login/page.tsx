@@ -1,5 +1,6 @@
-import { LoginScreen } from "@/presentation/features/auth/LoginScreen"
+import { listDemoProfiles } from "@/modules/identity/composition"
+import { LoginScreen } from "@/modules/identity/presentation/components/LoginScreen"
 
 export default function LoginPage() {
-  return <LoginScreen />
+  return <LoginScreen {...listDemoProfiles()} />
 }

@@ -2,7 +2,7 @@
 
 import type { KpiIndicator } from "@/domain/indicators/indicators"
 import type { DataSource, QualityOverview } from "@/domain/quality/data-source"
-import { GovArrowUpRightIcon, GovCalculatorIcon, GovDownloadIcon } from "../../shared/govco-icons"
+import { GovArrowUpRightIcon, GovCalculatorIcon, GovDownloadIcon } from "@/shared/ui/govco-icons"
 import { MetricCard } from "../../shared/MetricCard"
 import { PageHeading } from "../../shared/PageHeading"
 import { iconForKpi } from "../../shared/kpi-icons"

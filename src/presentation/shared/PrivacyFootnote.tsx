@@ -1,4 +1,4 @@
-import { GovArrowUpRightIcon, GovShieldCheckIcon } from "./govco-icons"
+import { GovArrowUpRightIcon, GovShieldCheckIcon } from "@/shared/ui/govco-icons"
 
 export function PrivacyFootnote({ message, action }: { message: string; action: string }) {
   return (

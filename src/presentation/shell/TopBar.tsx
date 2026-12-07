@@ -1,10 +1,10 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import type { Role } from "@/domain/auth/role"
+import type { ActorDto } from "@/modules/identity"
 import type { Municipality } from "@/domain/territory/municipality"
 import { searchMunicipalities } from "@/application/use-cases/territory"
-import { Brand } from "../shared/Brand"
+import { Brand } from "@/shared/ui/Brand"
 import {
   GovAngleDownIcon,
   GovArrowUpRightIcon,
@@ -14,17 +14,18 @@ import {
   GovMenuIcon,
   GovSearchIcon,
   GovSignOutIcon,
-} from "../shared/govco-icons"
+} from "@/shared/ui/govco-icons"
 
 type TopBarProps = {
-  role: Role
+  actor: ActorDto
   places: Municipality[]
-  onLogout: () => void
+  signOutAction: () => Promise<void>
   onSelectMunicipality: (code: string) => void
   onOpenMobileMenu?: () => void
 }
 
-export function TopBar({ role, onLogout, onSelectMunicipality, places, onOpenMobileMenu }: TopBarProps) {
+export function TopBar({ actor, signOutAction, onSelectMunicipality, places, onOpenMobileMenu }: TopBarProps) {
+  const initials = actor.displayName.split(" ").map((part) => part[0]).join("").slice(0, 2)
   const [query, setQuery] = useState("")
   const [open, setOpen] = useState(false)
   const matches = useMemo(() => searchMunicipalities(places, query), [places, query])
@@ -113,17 +114,19 @@ export function TopBar({ role, onLogout, onSelectMunicipality, places, onOpenMob
         </button>
         <div className="topbar-divider" />
         <div className="user-profile">
-          <div className="user-avatar">SO</div>
+          <div className="user-avatar">{initials}</div>
           <div className="user-copy">
-            <strong>Sonia Ospina</strong>
-            <span>{role}</span>
+            <strong>{actor.displayName}</strong>
+            <span>{actor.role}</span>
           </div>
           <GovAngleDownIcon size={15} className="profile-chevron" />
         </div>
-        <button className="logout-button" onClick={onLogout} type="button">
-          <GovSignOutIcon size={16} />
-          <span>Cerrar sesión</span>
-        </button>
+        <form action={signOutAction}>
+          <button className="logout-button" type="submit">
+            <GovSignOutIcon size={16} />
+            <span>Cerrar sesión</span>
+          </button>
+        </form>
       </div>
     </header>
   )

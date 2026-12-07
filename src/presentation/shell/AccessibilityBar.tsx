@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { GovContrastIcon } from "../shared/govco-icons"
+import { GovContrastIcon } from "@/shared/ui/govco-icons"
 
 const MIN_SCALE = 88
 const MAX_SCALE = 118

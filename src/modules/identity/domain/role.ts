@@ -9,3 +9,7 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   "Analista Territorial": "Análisis agregado por territorio",
   Directivo: "Consulta ejecutiva de indicadores",
 }
+
+export function isRole(value: unknown): value is Role {
+  return ROLES.some((role) => role === value)
+}

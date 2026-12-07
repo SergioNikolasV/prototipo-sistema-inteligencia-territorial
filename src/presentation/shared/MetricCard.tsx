@@ -1,5 +1,5 @@
 import type { KpiIndicator } from "@/domain/indicators/indicators"
-import { GovArrowUpRightIcon, type GovIcon } from "./govco-icons"
+import { GovArrowUpRightIcon, type GovIcon } from "@/shared/ui/govco-icons"
 
 export function MetricCard({ indicator, icon: Icon }: { indicator: KpiIndicator; icon: GovIcon }) {
   const { label, value, note, tone, trend } = indicator
