@@ -32,6 +32,7 @@ Los comandos se ejecutan dentro de `backend/` y necesitan [`uv`](https://docs.as
 Los pasos 4 a 6 pueden hacerse sin consola, pegando en el editor SQL de Supabase los archivos de
 `../supabase/scripts/` en orden: `01_catalogos`, `02_usuarios` (con las cuentas ya creadas en
 *Authentication*), `03_datos_de_prueba` (opcional) y `04_verificar`. `99_borrar_datos` vacía las cargas.
+El orden completo, incluida la limpieza antes del uso real, está en `../docs/guia-base-de-datos.md`.
 
 4. Cargar municipios y departamentos:
 
