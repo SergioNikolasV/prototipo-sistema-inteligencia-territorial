@@ -65,7 +65,7 @@ contracts/                         plantillas CSV y OpenAPI
 | `eslint-plugin-boundaries` | `import-linter` |
 | Vitest | pytest |
 
-Herramientas: SQLAlchemy 2, Alembic, PyJWT, Argon2.
+Herramientas: SQLAlchemy Core para consultar, migraciones SQL con la CLI de Supabase y Supabase Auth para credenciales y tokens (ver [`base-de-datos/modelo-datos.md`](base-de-datos/modelo-datos.md)).
 
 ### Qué cambia en la interfaz
 
@@ -147,16 +147,7 @@ La evolución es anual porque los datos lo son. Cambia la serie mensual del Hito
 
 ## 6. Datos y API
 
-| Tabla | Nota |
-|---|---|
-| `usuario` | Con hash de contraseña, rol y estado |
-| `departamento`, `municipio` | Catálogo DIVIPOLA |
-| `poblacion_victima`, `necesidad_programa`, `oferta_programa` | Datos cargados, con la carga de origen |
-| `indicador_territorial`, `serie_brecha` | **Vistas** calculadas: no pueden quedar desactualizadas |
-| `carga_etl`, `excepcion_etl` | La excepción guarda fila, columna y regla, nunca el valor |
-| `fuente_datos`, `dimension_calidad` | Calidad por carga |
-
-Se conservan los nombres del Hito 2 y se documentan los cambios. Recargar la misma clave reemplaza, dentro de una sola transacción.
+El esquema, el diagrama y los cambios respecto al Hito 2 están en [`base-de-datos/`](base-de-datos/modelo-datos.md). Recargar la misma clave reemplaza, dentro de una sola transacción.
 
 | Endpoint (`/api/v1`) | Rol |
 |---|---|
@@ -186,7 +177,7 @@ En el equipo **no hay Python, PostgreSQL ni Docker**.
 | Necesidad | Propuesta |
 |---|---|
 | Python | `uv` y Python 3.12, sin permisos de administrador |
-| Base de datos | PostgreSQL gestionado con PostGIS (Neon o Supabase, plan gratuito). Evita instalar Docker. La cuenta la crea el equipo y la cadena de conexión va solo en `backend/.env` |
+| Base de datos | Supabase (PostgreSQL con PostGIS, plan gratuito). Evita instalar Docker. La cuenta la crea el equipo y la cadena de conexión va solo en `backend/.env` |
 | Datos | Solo sintéticos y agregados |
 | Despliegue | Local, salvo que la rúbrica pida una URL |
 
