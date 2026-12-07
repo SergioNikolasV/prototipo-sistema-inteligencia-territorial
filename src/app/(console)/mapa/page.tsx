@@ -1,7 +1,7 @@
 import { requireActor } from "@/modules/identity/presentation/require-actor"
 import { getMapDashboard } from "@/modules/territory/composition"
-import { MapView } from "@/modules/territory/presentation/components/MapView"
-import { parseFilterParams } from "@/modules/territory/presentation/view-models/filter-params"
+import { MapView } from "@/modules/territory/presentation/components/map-view"
+import { parseFilterParams } from "@/modules/territory/presentation/view-models/filter-params.view-model"
 
 type MapPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 

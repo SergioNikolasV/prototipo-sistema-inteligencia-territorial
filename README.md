@@ -1,6 +1,6 @@
 # RNI · Sistema de Inteligencia Territorial (prototipo)
 
-Prototipo frontend de análisis agregado de brechas territoriales. **Todos los datos son sintéticos** (mocks en `src/infrastructure/mock`).
+Prototipo de análisis agregado de brechas territoriales. **Todos los datos son sintéticos** y la sesión es de demostración: no autentica a nadie. No cargues información personal real.
 
 ## Arranque
 
@@ -9,44 +9,67 @@ Requisitos: Node `>=20.9` (el repo fija `26.13.0` en `.mise.toml`) y pnpm `12.18
 ```bash
 pnpm install
 pnpm dev          # http://localhost:3000 → /login
-pnpm check        # typecheck + lint + build
+pnpm check        # tipos + lint + pruebas + build
 ```
+
+`pnpm dev` y `pnpm build` generan antes las geometrías del mapa en `public/geo/` (no se versionan). Si arrancas Next directamente, ejecuta primero `pnpm build:geo`.
 
 ## Stack
 
-Next.js 16.4.5 (App Router, Turbopack) · React 19.3.1 · TypeScript 6 · Tailwind CSS 4 · react-simple-maps · ESLint 9.
+Next.js 16.4.5 (App Router, Turbopack) · React 19 · TypeScript 6 · Tailwind CSS 4 · react-simple-maps · Vitest · ESLint 9.
 
-## Arquitectura (Clean Architecture)
+## Arquitectura
+
+Clean Architecture por módulos verticales. La guía es `.claude/skills/nextjs-clean-architecture/SKILL.md`.
 
 ```
 src/
-├── domain/          Entidades y reglas puras (sin React, sin Next)
-├── application/     Puertos (interfaces) y casos de uso
-├── infrastructure/  Adaptadores: geo (GeoJSON DANE), mock (datos sintéticos)
-│   └── composition/ Composition roots: server.ts (server-only) y *.client.ts por feature
-├── presentation/    UI: features/, shell/, shared/, providers/
-├── app/             Solo enrutamiento: (auth)/login, (console)/{mapa,etl,calidad}
-├── components/ui/   Primitivas shadcn
-├── lib/             Utilidades transversales
-└── styles/          CSS por módulo (globals.css define el orden de cascada)
+├── app/                  Solo rutas: /login, /mapa, /etl, /calidad
+├── modules/
+│   ├── identity/         Sesión de demostración y actor
+│   ├── territory/        DIVIPOLA, indicadores, filtros y mapa
+│   ├── etl/              Carga de archivos, historial y validación
+│   └── quality/          Índice de calidad y auditoría
+│       ├── domain/         Reglas puras
+│       ├── application/    Casos de uso, DTOs y puertos
+│       ├── infrastructure/ Adaptadores (hoy, datos de ejemplo)
+│       ├── composition/    Une casos de uso con adaptadores
+│       └── presentation/   Componentes, Server Actions, schemas, view models
+├── shared/               kernel (Result), ui, lib, infrastructure
+├── styles/               CSS (globals.css define el orden de cascada)
+└── proxy.ts              Redirección optimista; no es la autorización
 ```
 
-**Regla de dependencias** (la aplica `eslint.config.mjs` con `no-restricted-imports`):
+(Cada módulo repite las cinco capas.)
 
-```
-domain ← application ← infrastructure ← composition ← presentation ← app
-```
+**Dependencias** (las impone `eslint.boundaries.mjs`):
 
-- Las rutas (`src/app`) son Server Components: cargan datos con `@/infrastructure/composition/server` y los pasan como props.
-- La UI interactiva (procesar ETL, logs, exportes, geometrías del mapa) usa `composition/*.client.ts`, separados por feature para que el GeoJSON (~3 MB) solo se cargue en `/mapa`.
+- `app` → `presentation`, `composition`
+- `presentation` → `application`, `composition` (del dominio, solo tipos)
+- `composition` → `application`, `infrastructure`
+- `infrastructure` → `application`, `domain`
+- `application` → `domain`
+- Entre módulos, solo por su `index.ts`.
+
+## Nombres de archivo
+
+kebab-case con el rol como sufijo: `*.use-case`, `*.repository` (puerto), `*.repository.<tecnología>` (implementación), `*.dto`, `*.schema`, `*.view-model`, `*.action`.
 
 ## Cómo conectar una fuente real
 
-1. Crear el adaptador (p. ej. `src/infrastructure/http/etl.http-repository.ts`) que implemente el puerto `EtlRepository`.
-2. Reemplazar `MockEtlRepository` en `composition/server.ts` (y en `etl.client.ts` si aplica).
-3. Domain, casos de uso y UI no cambian.
+1. Crear el adaptador, por ejemplo `src/modules/etl/infrastructure/etl.repository.postgres.ts`, que implemente el puerto `EtlRepository`.
+2. Cambiarlo en `src/modules/etl/composition/index.ts`.
+3. Dominio, casos de uso e interfaz no cambian.
 
-## Limitaciones conocidas (prototipo)
+Antes hay que implementar autenticación y permisos reales: ver las etapas E y F en `docs/plan-full-project.md`.
 
-- Sesión de demostración en memoria: no autentica y un refresh vuelve a `/login`.
-- Los filtros se comunican con el mapa por eventos `window` (`presentation/shell/filter-events.ts`).
+## Documentación
+
+- `docs/plan-clean-architecture.md` y `docs/plan-full-project.md`: planes de trabajo.
+- `docs/reportes/`: un reporte por fase.
+
+## Limitaciones conocidas
+
+- Año, hecho victimizante y programa no cambian las cifras; departamento y municipio solo cambian qué municipio se enfoca.
+- El procesamiento de archivos es simulado y su historial se pierde al reiniciar el servidor.
+- Los roles de demostración no limitan ningún dato.

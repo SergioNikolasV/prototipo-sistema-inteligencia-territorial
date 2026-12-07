@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest"
 import type { ActorDto } from "@/modules/identity"
 import { MAX_ETL_FILE_BYTES, type EtlLoad } from "../../domain/etl-load"
-import type { EtlRepository } from "../ports/etl-repository"
-import { processFile } from "./commands/process-file"
-import { getEtlWorkspace } from "./queries/get-etl-workspace"
-import { getValidationLog } from "./queries/get-validation-log"
+import type { EtlRepository } from "../ports/etl.repository"
+import { processFile } from "./commands/process-file.use-case"
+import { getEtlWorkspace } from "./queries/get-etl-workspace.use-case"
+import { getValidationLog } from "./queries/get-validation-log.use-case"
 
 const actor: ActorDto = { role: "Analista Territorial", displayName: "Persona de prueba" }
 const load: EtlLoad = { id: "ETL-1", file: "a.csv", date: "", success: "1", rejected: "0", match: "100%", status: "Exitoso" }

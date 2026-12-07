@@ -1,5 +1,6 @@
+import "server-only"
 import type { DataSource } from "../../domain/data-source"
-import type { QualitySnapshot } from "../../application/ports/quality-repository"
+import type { QualitySnapshot } from "../../application/ports/quality.repository"
 
 /** Datos sintéticos de demostración. */
 export const DATA_SOURCES: DataSource[] = [

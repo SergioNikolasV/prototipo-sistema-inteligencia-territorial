@@ -1,7 +1,7 @@
 "use client"
 
 import "@/styles/globals.css"
-import { ErrorState } from "@/shared/ui/ErrorState"
+import { ErrorState } from "@/shared/ui/error-state"
 
 /** Reemplaza al layout raíz cuando este falla: por eso define su propio documento. */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {

@@ -1,6 +1,6 @@
 "use client"
 
-import { ErrorState } from "@/shared/ui/ErrorState"
+import { ErrorState } from "@/shared/ui/error-state"
 
 export default function RootError({ error, retry }: { error: unknown; retry: () => void }) {
   return (

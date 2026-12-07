@@ -1,12 +1,10 @@
 /**
- * Matriz de dependencias de la skill nextjs-clean-architecture (sección 5).
- * Cubre la estructura destino (`src/modules/<m>/<capa>`) y la heredada (`src/<capa>`),
- * que se vacía a medida que se migra cada módulo.
+ * Matriz de dependencias de la skill nextjs-clean-architecture (sección 5)
+ * sobre la estructura `src/modules/<módulo>/<capa>` y `src/shared`.
  */
 import boundaries from "eslint-plugin-boundaries"
 
 const LAYERS = ["domain", "application", "infrastructure", "presentation", "composition"]
-const legacy = (layer) => `legacy-${layer}`
 
 /** Qué puede importar cada capa: otras capas de su mismo módulo y piezas compartidas. */
 const MATRIX = {
@@ -34,9 +32,6 @@ const ELEMENTS = [
   { type: "shared-ui", pattern: "src/shared/ui" },
   { type: "shared-lib", pattern: "src/shared/lib" },
   { type: "shared-infrastructure", pattern: "src/shared/infrastructure" },
-  // `composition` antes que `infrastructure`: gana el primer patrón que coincide.
-  { type: legacy("composition"), pattern: "src/infrastructure/composition" },
-  ...LAYERS.filter((layer) => layer !== "composition").map((layer) => ({ type: legacy(layer), pattern: `src/${layer}` })),
   { type: "app", pattern: "src/app" },
   { type: "styles", pattern: "src/styles" },
 ]
@@ -50,14 +45,12 @@ const layerPolicies = LAYERS.flatMap((layer) => {
   return [
     { from: from(layer), allow: sameModule(layers) },
     { from: from(layer), allow: to(shared) },
-    { from: from(legacy(layer)), allow: to([...layers.map(legacy), ...shared]) },
   ]
 })
 
 /** El dominio solo se admite en presentación como importación de tipos. */
 const presentationTypePolicies = [
   { from: from("presentation"), allow: { ...sameModule(["domain"]), dependency: { kind: "type" } } },
-  { from: from(legacy("presentation")), allow: { ...to([legacy("domain")]), dependency: { kind: "type" } } },
 ]
 
 const sharedPolicies = [
@@ -71,14 +64,13 @@ const sharedPolicies = [
     from: from("app"),
     allow: to([
       "app", "presentation", "composition", "module-api",
-      legacy("presentation"), legacy("composition"),
       "kernel", "shared-ui", "shared-lib", "shared-infrastructure", "styles",
     ]),
   },
 ]
 
 /** @param {"warn" | "error"} severity */
-export const boundariesConfig = (severity = "warn") => ({
+export const boundariesConfig = (severity = "error") => ({
   files: ["src/**/*.{ts,tsx}"],
   ignores: ["src/**/*.test.ts"],
   plugins: { boundaries },

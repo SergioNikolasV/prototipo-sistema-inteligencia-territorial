@@ -1,3 +1,4 @@
+import "server-only"
 import type { DatasetType, EtlLoad } from "../../domain/etl-load"
 
 export const SEEDED_ETL_LOADS: EtlLoad[] = [

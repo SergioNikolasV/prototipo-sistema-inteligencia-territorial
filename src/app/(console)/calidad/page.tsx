@@ -1,6 +1,6 @@
 import { requireActor } from "@/modules/identity/presentation/require-actor"
 import { getQualityDashboard } from "@/modules/quality/composition"
-import { QualityDashboard } from "@/modules/quality/presentation/components/QualityDashboard"
+import { QualityDashboard } from "@/modules/quality/presentation/components/quality-dashboard"
 
 export default async function QualityPage() {
   const result = await getQualityDashboard(await requireActor())

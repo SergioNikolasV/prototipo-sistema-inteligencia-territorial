@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import type { ActorDto } from "@/modules/identity"
-import type { QualityRepository } from "../ports/quality-repository"
-import { getAuditReport, GLOBAL_REPORT } from "./queries/get-audit-report"
-import { getQualityDashboard } from "./queries/get-quality-dashboard"
+import type { QualityRepository } from "../ports/quality.repository"
+import { getAuditReport, GLOBAL_REPORT } from "./queries/get-audit-report.use-case"
+import { getQualityDashboard } from "./queries/get-quality-dashboard.use-case"
 
 const actor: ActorDto = { role: "Directivo", displayName: "Persona de prueba" }
 

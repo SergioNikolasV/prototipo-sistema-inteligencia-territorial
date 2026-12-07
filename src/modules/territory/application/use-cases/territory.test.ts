@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 import type { ActorDto } from "@/modules/identity"
-import type { CatalogRepository } from "../ports/catalog-repository"
-import type { IndicatorRepository } from "../ports/indicator-repository"
-import type { TerritoryRepository } from "../ports/territory-repository"
-import { getMapDashboard } from "./queries/get-map-dashboard"
-import { getWorkspaceCatalog } from "./queries/get-workspace-catalog"
+import type { CatalogRepository } from "../ports/catalog.repository"
+import type { IndicatorRepository } from "../ports/indicator.repository"
+import type { TerritoryRepository } from "../ports/territory.repository"
+import { getMapDashboard } from "./queries/get-map-dashboard.use-case"
+import { getWorkspaceCatalog } from "./queries/get-workspace-catalog.use-case"
 
 const actor: ActorDto = { role: "Analista Territorial", displayName: "Persona de prueba" }
 

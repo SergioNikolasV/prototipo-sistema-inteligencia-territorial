@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { downloadCsv } from "@/shared/lib/download-csv"
-import { exportAuditAction } from "../actions/audit.actions"
+import { exportAuditAction } from "../actions/audit.action"
 
 export function useAuditExport() {
   const [error, setError] = useState("")

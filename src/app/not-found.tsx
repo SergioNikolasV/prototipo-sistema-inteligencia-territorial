@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { StatusScreen } from "@/shared/ui/StatusScreen"
+import { StatusScreen } from "@/shared/ui/status-screen"
 
 export default function NotFound() {
   return (

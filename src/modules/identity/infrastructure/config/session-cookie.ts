@@ -1,3 +1,4 @@
+import "server-only"
 import { env } from "@/shared/infrastructure/env"
 import { SESSION_IDLE_SECONDS } from "../../domain/session"
 

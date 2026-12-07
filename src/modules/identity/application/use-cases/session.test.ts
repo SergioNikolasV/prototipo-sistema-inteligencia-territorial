@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 import type { SessionStore } from "../ports/session-store"
-import { endSession } from "./commands/end-session"
-import { startDemoSession } from "./commands/start-demo-session"
-import { getCurrentActor } from "./queries/get-current-actor"
-import { listDemoProfiles } from "./queries/list-demo-profiles"
+import { endSession } from "./commands/end-session.use-case"
+import { startDemoSession } from "./commands/start-demo-session.use-case"
+import { getCurrentActor } from "./queries/get-current-actor.use-case"
+import { listDemoProfiles } from "./queries/list-demo-profiles.use-case"
 
 function memoryStore(initial: string | null = null): SessionStore {
   let value = initial
