@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config"
 import nextVitals from "eslint-config-next/core-web-vitals"
 import nextTypescript from "eslint-config-next/typescript"
+import { boundariesConfig } from "./eslint.boundaries.mjs"
 
 /**
  * Regla de dependencias de Clean Architecture:
@@ -21,13 +22,15 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTypescript,
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  // En modo aviso durante la migración; pasa a "error" por módulo migrado.
+  boundariesConfig("warn"),
 
   restrict(["src/domain/**"], [
-    { group: ["@/application/*", "@/infrastructure/*", "@/presentation/*", "@/app/*", "@/lib/*"], message: "domain no puede depender de capas externas." },
+    { group: ["@/application/*", "@/infrastructure/*", "@/presentation/*", "@/app/*", "@/shared/ui/*", "@/shared/lib/*", "@/shared/infrastructure/*"], message: "domain no puede depender de capas externas." },
     ...FRAMEWORKS,
   ]),
   restrict(["src/application/**"], [
-    { group: ["@/infrastructure/*", "@/presentation/*", "@/app/*"], message: "application solo depende de domain." },
+    { group: ["@/infrastructure/*", "@/presentation/*", "@/app/*", "@/shared/ui/*", "@/shared/lib/*", "@/shared/infrastructure/*"], message: "application solo depende de domain y shared/kernel." },
     ...FRAMEWORKS,
   ]),
   restrict(["src/infrastructure/**"], [

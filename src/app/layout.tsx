@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Nunito_Sans } from 'next/font/google'
 import '@/styles/globals.css'
 import { SessionProvider } from '@/presentation/providers/SessionProvider'
+import { env } from '@/shared/infrastructure/env'
 
 const nunitoSans = Nunito_Sans({
   subsets: ['latin'],
@@ -48,7 +49,7 @@ export default function RootLayout({
     <html lang="es" className={nunitoSans.variable}>
       <body className="antialiased">
         <SessionProvider>{children}</SessionProvider>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {env.isProduction && <Analytics />}
       </body>
     </html>
   )

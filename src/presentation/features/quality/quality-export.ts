@@ -1,6 +1,6 @@
 import { qualityActions } from "@/infrastructure/composition/quality.client"
-import { toCsv } from "@/lib/csv"
-import { downloadCsv } from "@/lib/download-csv"
+import { toCsv } from "@/shared/lib/csv"
+import { downloadCsv } from "@/shared/lib/download-csv"
 
 export function exportAudit(sourceName: string) {
   const body = qualityActions.getAuditReport(sourceName).map((row) => [row.source, row.dimension, row.result, row.date])

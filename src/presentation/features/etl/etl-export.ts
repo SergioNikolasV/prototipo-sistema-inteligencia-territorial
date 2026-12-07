@@ -1,6 +1,6 @@
 import type { EtlLoad } from "@/domain/etl/etl-load"
-import { toCsv } from "@/lib/csv"
-import { downloadCsv } from "@/lib/download-csv"
+import { toCsv } from "@/shared/lib/csv"
+import { downloadCsv } from "@/shared/lib/download-csv"
 
 export function exportLoadHistory(loads: EtlLoad[]) {
   const rows = loads.map((row) => [row.id, row.file, row.date, row.success, row.rejected, row.match, row.status])

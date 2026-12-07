@@ -53,7 +53,7 @@ Sin comprobar:
 
 ## Observaciones fuera de alcance
 
-- Con el sistema operativo en modo oscuro, el fondo de la consola se ve negro detrás de las tarjetas claras (`body` sin color de fondo). No se modificó; conviene resolverlo junto con la accesibilidad.
+- En el panel de navegador integrado, con esquema oscuro emulado, el fondo de la consola se ve negro detrás de las tarjetas. `html` y `body` no declaran color de fondo y la página pide esquema claro, así que probablemente es un efecto del panel; no se comprobó en un navegador convencional.
 - En local, la consola registra un 404 de `/_vercel/insights/script.js`: es la analítica de Vercel, que solo existe desplegada.
 - La ficha del municipio y otras pantallas siguen usando colores en CSS; se consolidan al migrar cada módulo.
 
